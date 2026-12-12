@@ -184,8 +184,8 @@
   });
 
   // library.js looks up the caller's access and announces it.
-  document.addEventListener('admin:access', e => {
-    access = e.detail;
+  function showAccess(value) {
+    access = value;
     const allowed = access ? PERMS.filter(([k]) => access[k]).map(([k]) => k.slice(4)) : [];
     $('admin-denied').hidden = allowed.length > 0;
     $('admin-app').hidden = !allowed.length;
@@ -198,7 +198,10 @@
       .forEach(b => { b.hidden = !allowed.includes(b.dataset.tab); });
     PERMS.forEach(([k]) => { $(k).disabled = !access[k]; });
     open(allowed[0]);
-  });
+  }
+
+  document.addEventListener('admin:access', e => showAccess(e.detail));
+  if (window.adminAccess !== undefined) showAccess(window.adminAccess);
 })();
 
 function toggleMenu() {

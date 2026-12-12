@@ -30,6 +30,7 @@
     }
     const link = document.getElementById('admin-link');
     if (link) link.hidden = !access;
+    window.adminAccess = access;
     document.dispatchEvent(new CustomEvent('admin:access', { detail: access }));
   }
 
@@ -229,6 +230,7 @@
 
   document.addEventListener('auth:change', load);
   document.addEventListener('auth:change', checkAdmin);
+  if (window.sbUser) { load(); checkAdmin(); } // signed in before we listened
   document.addEventListener('DOMContentLoaded', () => {
     const playerFav = document.getElementById('player-fav');
     if (playerFav) playerFav.addEventListener('click', () => {

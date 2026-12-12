@@ -161,7 +161,7 @@
   $('player-root').hidden = true; // until something is played
   $('list-loading').classList.add('hidden');
   $('song-list-wrap').classList.add('ready');
-  render();
+  loadRecent(); // sign-in may already be done, with its event long gone
 })();
 
 function syncPlayIcon() {
