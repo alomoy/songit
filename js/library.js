@@ -21,6 +21,18 @@
     return data || true;
   }
 
+  async function checkAdmin() {
+    let access = null;
+    if (sbUser) {
+      const { data, error } = await sb.rpc('my_admin_access');
+      if (error) console.error(error.message); // e.g. admin.sql not run yet
+      access = data || null;
+    }
+    const link = document.getElementById('admin-link');
+    if (link) link.hidden = !access;
+    document.dispatchEvent(new CustomEvent('admin:access', { detail: access }));
+  }
+
   async function load() {
     const uid = sbUser ? sbUser.id : null;
     if (uid === loadedFor) return;
@@ -216,6 +228,7 @@
   };
 
   document.addEventListener('auth:change', load);
+  document.addEventListener('auth:change', checkAdmin);
   document.addEventListener('DOMContentLoaded', () => {
     const playerFav = document.getElementById('player-fav');
     if (playerFav) playerFav.addEventListener('click', () => {

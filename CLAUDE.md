@@ -89,6 +89,9 @@ only as historical reference.
   `css/library.css`. `render_nav()` includes them on every page.
 - `supabase/schema.sql` holds the tables and row-level security; it is run by hand in
   the Supabase SQL editor.
+- `supabase/admin.sql` (run after it): admins, permissions and the functions behind
+  `admin.html` (`js/admin.js`) and the public `popular.html`/`recent.html`
+  (`js/charts.js`). Permissions are enforced in those functions, not in the browser.
 
 ## Site structure
 

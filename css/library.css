@@ -57,3 +57,45 @@
 }
 #player-fav:hover { opacity: 1; }
 #player-fav.on { color: #ff4fd8; opacity: 1; }
+
+/* Menu: ten items with the signed-in links, so it collapses earlier than
+   header.css alone would. */
+#admin-link[hidden] { display: none !important; }
+.topnav .menu a { white-space: nowrap; font-size: 15px; padding: 12px 10px; margin: 10px 1px; }
+@media screen and (max-width: 1150px) {
+  .topnav { justify-content: space-between; }
+  .topnav .menu {
+    display: none; flex-direction: column; position: absolute; top: 100%; left: 0; width: 100%;
+    background: #0b1124; border-bottom: 1px solid rgba(53, 230, 255, 0.4);
+    max-height: calc(100vh - 70px); overflow-y: auto;
+  }
+  .topnav .menu.show { display: flex; }
+  .topnav .menu a { margin: 2px 8px; }
+  .topnav .icon { display: block; }
+}
+
+/* popular.html / recent.html */
+.song-list .song-stat { margin-left: 10px; font-size: 0.75rem; color: var(--text-dim); white-space: nowrap; }
+.chart-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }
+.chart-tabs button, #admin-app button, #admin-app input:not([type=checkbox]) {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--panel-border);
+  background: #0b1124; color: var(--text); font: inherit;
+}
+.chart-tabs button, #admin-app button { cursor: pointer; }
+.chart-tabs button.on, #admin-tabs button.on { border-color: var(--accent-a); color: var(--accent-a); }
+
+/* admin.html */
+.admin-page { width: 100%; max-width: 900px; margin: 0 auto; padding: 90px 16px 40px; box-sizing: border-box; color: var(--text); }
+#admin-app[hidden], #admin-denied[hidden], #admin-tabs button[hidden], [id^="panel-"][hidden] { display: none !important; }
+#admin-tabs { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+.admin-scroll { overflow-x: auto; }
+.admin-page table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+.admin-page td, .admin-page th { padding: 8px; border-bottom: 1px solid var(--panel-border); text-align: left; }
+#admin-app th button { padding: 4px 6px; border: 0; background: none; font-weight: 700; white-space: nowrap; }
+.admin-page tr.clickable { cursor: pointer; }
+.admin-page tr.clickable:hover, .admin-page tr.clickable:focus { background: rgba(53, 230, 255, 0.1); }
+#stat-cards { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-card { flex: 1 1 120px; padding: 14px; border: 1px solid var(--panel-border); border-radius: 12px; text-align: center; }
+.admin-card strong { display: block; font-size: 1.6rem; color: var(--accent-a); }
+#admin-list li { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+#admin-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }

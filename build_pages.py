@@ -73,6 +73,8 @@ NAV_ITEMS = [
     ("singers.html", "শিল্পী তালিকা"),
     ("albums.html", "অ্যালবাম তালিকা"),
     ("all-songs.html", "সব গান"),
+    ("popular.html", "জনপ্রিয়"),
+    ("recent.html", "সাম্প্রতিক"),
     ("stat.html", "পরিসংখ্যান"),
 ]
 
@@ -140,6 +142,7 @@ def render_nav(active_href, prefix=""):
 
     links = "\n".join(nav_link(href, label) for href, label in NAV_ITEMS)
     account_cls = ' class="active"' if active_href == "account.html" else ""
+    admin_cls = ' class="active"' if active_href == "admin.html" else ""
     return f'''<link rel="stylesheet" href="{prefix}css/library.css">
 <div class="topnav" id="myTopnav">
   <div class="logo-section">
@@ -154,6 +157,7 @@ def render_nav(active_href, prefix=""):
   <div class="menu">
 {links}
     <a href="{prefix}account.html" id="account-link"{account_cls} hidden>আমার পাতা</a>
+    <a href="{prefix}admin.html" id="admin-link"{admin_cls} hidden>অ্যাডমিন</a>
     <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
@@ -219,6 +223,95 @@ def build_account_html(rows):
         options = dropdown_options_html(s.get(key) for s in songs)
         html = html.replace("{{%s_OPTIONS}}" % key.upper(), options)
     return html
+
+
+# popular.html / recent.html: songs ranked across all users. Same template as
+# all-songs.html (for the player), with no baked rows; js/charts.js fills them.
+
+def build_chart_html(kind, title_word, accent_word):
+    tabs = '''
+  <div class="chart-tabs">
+    <button type="button" data-order="favorites" class="on">সবচেয়ে প্রিয়</button>
+    <button type="button" data-order="plays">সবচেয়ে বেশি শোনা</button>
+  </div>''' if kind == "popular" else ""
+    hero = f'''<div class="search-hero" data-chart="{kind}">
+  <h1 class="tagline">{title_word} <span class="accent">{accent_word}</span></h1>{tabs}
+  <div class="search-row">
+    <i class="fa fa-search"></i>
+    <input type="text" id="search-input" placeholder="গান খুঁজুন..." autocomplete="off">
+  </div>
+  <div class="count-line" id="count-line"></div>
+</div>'''
+    title = f"{title_word} {accent_word}"
+    return (
+        ALL_SONGS_TEMPLATE
+        .replace(_ALL_SONGS_HERO_BLOCK, hero)
+        .replace(_ALL_SONGS_SCRIPT_BLOCK, '    <script src="js/charts.js"></script>')
+        .replace("{{NAV}}", render_nav(f"{kind}.html"))
+        .replace("{{PAGE_TITLE}}", f"{title} | আলোময় সঙ্গীত")
+        .replace("{{PAGE_DESCRIPTION}}", esc(f"{title}: আলোময় সঙ্গীতের শ্রোতারা যা শুনছেন।"))
+        .replace("{{CANONICAL_URL}}", f"{SITE_BASE_URL}/{kind}.html")
+        .replace("{{BREADCRUMB_NAME}}", title)
+        .replace("{{SONG_ITEMS}}", "")
+    )
+
+
+def build_admin_html():
+    return ADMIN_TEMPLATE.replace("{{NAV}}", render_nav("admin.html"))
+
+
+ADMIN_TEMPLATE = r'''<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>অ্যাডমিন | আলোময় সঙ্গীত</title>
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="players/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="icon" href="favicon.ico">
+<style>body { background: var(--bg); }</style>
+</head>
+<body>
+{{NAV}}
+<main class="admin-page">
+  <h1>অ্যাডমিন</h1>
+  <p id="admin-denied">এই পাতা শুধু অ্যাডমিনদের জন্য। অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</p>
+  <p id="admin-message" role="status"></p>
+  <div id="admin-app" hidden>
+    <div id="admin-tabs">
+      <button type="button" data-tab="users">অ্যাকাউন্ট</button>
+      <button type="button" data-tab="stats">পরিসংখ্যান</button>
+      <button type="button" data-tab="admins">অ্যাডমিন</button>
+    </div>
+    <section id="panel-users" hidden>
+      <input type="search" id="user-filter" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন">
+      <p id="user-count"></p>
+      <div class="admin-scroll" id="user-table"></div>
+      <div id="user-detail"></div>
+    </section>
+    <section id="panel-stats" hidden>
+      <div id="stat-cards"></div>
+      <div id="stat-summary"></div>
+      <div class="admin-scroll" id="song-table"></div>
+    </section>
+    <section id="panel-admins" hidden>
+      <ul id="admin-list"></ul>
+      <form id="admin-form">
+        <input type="email" id="admin-email" placeholder="ইমেইল" required>
+        <label><input type="checkbox" id="can_users"> অ্যাকাউন্ট</label>
+        <label><input type="checkbox" id="can_stats"> পরিসংখ্যান</label>
+        <label><input type="checkbox" id="can_admins"> অ্যাডমিন</label>
+        <button type="submit">সংরক্ষণ</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script src="js/admin.js"></script>
+</body>
+</html>
+'''
 
 
 def group_rows_by_album(rows):
@@ -3442,7 +3535,8 @@ def build_sitemap():
         f[:-5] for f in os.listdir(PLAYERS)
         if f.endswith(".html") and f != "template.html"
     )
-    urls = ["", "albums.html", "singers.html", "all-songs.html", "stat.html"]
+    urls = ["", "albums.html", "singers.html", "all-songs.html", "stat.html",
+            "popular.html", "recent.html"]
     urls += [f"players/{slug}.html" for slug in player_slugs]
 
     entries = "\n".join(
@@ -3512,6 +3606,15 @@ def main():
     with open(os.path.join(ROOT, "account.html"), "w", encoding="utf-8") as f:
         f.write(build_account_html(rows))
     print("Wrote account.html")
+
+    for name, page in (
+        ("popular.html", build_chart_html("popular", "জনপ্রিয়", "গান")),
+        ("recent.html", build_chart_html("recent", "সাম্প্রতিক", "শোনা")),
+        ("admin.html", build_admin_html()),
+    ):
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+            f.write(page)
+        print(f"Wrote {name}")
 
     sitemap_xml, n_urls = build_sitemap()
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
