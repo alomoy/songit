@@ -403,7 +403,7 @@ def load_albums_for_index():
         title_m = re.search(r'<title>(?:অ্যালবাম:\s*)?(.*?)\s*~\s*(.*?)(?:\s*\|.*)?</title>', text)
         album = title_m.group(1).strip() if title_m and title_m.group(1).strip() else slug
         singer = title_m.group(2).strip() if title_m else ""
-        count = len(re.findall(r'<li data-name=', text))
+        count = len(re.findall(r'<li [^>]*data-name=', text))
         img_m = re.search(r'data-image="([^"]+)"', text)
         image = normalize_image(img_m.group(1)) if img_m else "images/mount.jpg"
         albums.append({"slug": slug, "album": album, "singer": singer, "count": count, "image": image})
