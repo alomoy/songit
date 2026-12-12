@@ -753,16 +753,24 @@
     </a>
   </div>
   <div class="menu">
+    <div class="nav-group" data-group="home" data-label="শুরু" role="group" aria-label="শুরু">
     <a href="index.html"><i class="fa fa-home"></i>হোম</a>
+    </div>
+    <div class="nav-group" data-group="browse" data-label="সংগ্রহ" role="group" aria-label="সংগ্রহ">
     <a href="singers.html"><i class="fa fa-microphone-alt"></i>শিল্পী তালিকা</a>
     <a href="albums.html"><i class="fa fa-compact-disc"></i>অ্যালবাম তালিকা</a>
     <a href="all-songs.html"><i class="fa fa-music"></i>সব গান</a>
+    </div>
+    <div class="nav-group" data-group="trends" data-label="শ্রোতাদের পছন্দ" role="group" aria-label="শ্রোতাদের পছন্দ">
     <a href="popular.html"><i class="fa fa-fire"></i>জনপ্রিয়</a>
     <a href="recent.html"><i class="fa fa-history"></i>সাম্প্রতিক</a>
     <a href="stat.html"><i class="fa fa-chart-pie"></i>পরিসংখ্যান</a>
+    </div>
+    <div class="nav-group" data-group="me" data-label="আমার" role="group" aria-label="আমার">
     <a href="account.html" id="account-link" class="active" hidden><i class="fa fa-user-circle"></i>আমার পাতা</a>
     <a href="admin.html" id="admin-link" hidden><i class="fa fa-user-shield"></i>অ্যাডমিন</a>
     <a href="javascript:void(0);" id="auth-btn" hidden><i class="fa fa-sign-in-alt"></i><span>লগইন</span></a>
+    </div>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
@@ -777,6 +785,17 @@
   <div id="signin-box">
     <p>প্রিয় গান ও প্লেলিস্ট রাখতে লগইন করুন।</p>
     <button type="button" id="signin-btn">Google দিয়ে লগইন</button>
+  </div>
+  <div id="profile" hidden>
+    <img id="profile-photo" alt="" referrerpolicy="no-referrer" hidden>
+    <strong id="profile-name"></strong>
+    <span id="profile-email"></span>
+    <button type="button" id="profile-edit">নাম পরিবর্তন</button>
+    <form id="profile-form" hidden>
+      <input type="text" id="profile-input" maxlength="40" required aria-label="প্রদর্শিত নাম">
+      <button type="submit">সংরক্ষণ</button>
+    </form>
+    <p id="profile-message" role="status"></p>
   </div>
   <div id="account-tabs" hidden>
     <button type="button" data-tab="recent" class="on">সাম্প্রতিক</button>
@@ -1955,5 +1974,6 @@
 </div>
 
     <script src="js/account.js"></script>
+    <script src="js/profile.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ whenever songs.csv changes.** It does two things, in order:
    sole source of truth for which albums have pages; a manual/hybrid album is made
    by adding rows with a new `album_en`, not by hand-authoring a page). Any leftover
    `players/<slug>.js` from before this migration is cleaned up by `sync_players()`.
-2. (Re)generates the five main pages from one shared `NAV_ITEMS`/`LOGO_PATH` config,
+2. (Re)generates the five main pages from one shared `NAV_GROUPS`/`LOGO_PATH` config,
    so their nav links and logo can't drift out of sync with each other the way they
    used to when each page had its own copy-pasted template:
    - `index.html` — the homepage; derived from `ALL_SONGS_TEMPLATE` in
@@ -92,6 +92,8 @@ only as historical reference.
 - `supabase/admin.sql` (run after it): admins, permissions and the functions behind
   `admin.html` (`js/admin.js`) and the public `popular.html`/`recent.html`
   (`js/charts.js`). Permissions are enforced in those functions, not in the browser.
+- `supabase/profiles.sql` (run after those): each user's chosen display name,
+  edited on `account.html` by `js/profile.js`.
 
 ## Site structure
 

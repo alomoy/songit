@@ -68,17 +68,23 @@ GENERIC_PAGE_DESCRIPTION = (
 
 # search.html was removed from the site (all-songs.html already covers
 # song-level search), so it has no entry here.
-NAV_ITEMS = [
-    ("index.html", "হোম"),
-    ("singers.html", "শিল্পী তালিকা"),
-    ("albums.html", "অ্যালবাম তালিকা"),
-    ("all-songs.html", "সব গান"),
-    ("popular.html", "জনপ্রিয়"),
-    ("recent.html", "সাম্প্রতিক"),
-    ("stat.html", "পরিসংখ্যান"),
+# Menu groups: (key used by css/library.css, caption, [(page, label)]). The
+# signed-in links form one more group, written out in render_nav().
+NAV_GROUPS = [
+    ("home", "শুরু", [("index.html", "হোম")]),
+    ("browse", "সংগ্রহ", [
+        ("singers.html", "শিল্পী তালিকা"),
+        ("albums.html", "অ্যালবাম তালিকা"),
+        ("all-songs.html", "সব গান"),
+    ]),
+    ("trends", "শ্রোতাদের পছন্দ", [
+        ("popular.html", "জনপ্রিয়"),
+        ("recent.html", "সাম্প্রতিক"),
+        ("stat.html", "পরিসংখ্যান"),
+    ]),
 ]
 
-# Shown only in the mobile menu's tiles (see css/library.css).
+# Menu icons (see css/library.css).
 NAV_ICONS = {
     "index.html": "fa-home", "singers.html": "fa-microphone-alt",
     "albums.html": "fa-compact-disc", "all-songs.html": "fa-music",
@@ -147,7 +153,12 @@ def render_nav(active_href, prefix=""):
         cls = ' class="active"' if href == active_href else ''
         return f'    <a href="{prefix}{href}"{cls}><i class="fa {NAV_ICONS[href]}"></i>{label}</a>'
 
-    links = "\n".join(nav_link(href, label) for href, label in NAV_ITEMS)
+    def nav_group(key, caption, items):
+        links = "\n".join(nav_link(href, label) for href, label in items)
+        return (f'    <div class="nav-group" data-group="{key}" data-label="{caption}" '
+                f'role="group" aria-label="{caption}">\n{links}\n    </div>')
+
+    groups = "\n".join(nav_group(*group) for group in NAV_GROUPS)
     account_cls = ' class="active"' if active_href == "account.html" else ""
     admin_cls = ' class="active"' if active_href == "admin.html" else ""
     return f'''<link rel="stylesheet" href="{prefix}css/library.css">
@@ -162,10 +173,12 @@ def render_nav(active_href, prefix=""):
     </a>
   </div>
   <div class="menu">
-{links}
+{groups}
+    <div class="nav-group" data-group="me" data-label="আমার" role="group" aria-label="আমার">
     <a href="{prefix}account.html" id="account-link"{account_cls} hidden><i class="fa fa-user-circle"></i>আমার পাতা</a>
     <a href="{prefix}admin.html" id="admin-link"{admin_cls} hidden><i class="fa fa-user-shield"></i>অ্যাডমিন</a>
     <a href="javascript:void(0);" id="auth-btn" hidden><i class="fa fa-sign-in-alt"></i><span>লগইন</span></a>
+    </div>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
@@ -193,6 +206,17 @@ def build_account_html(rows):
     <p>প্রিয় গান ও প্লেলিস্ট রাখতে লগইন করুন।</p>
     <button type="button" id="signin-btn">Google দিয়ে লগইন</button>
   </div>
+  <div id="profile" hidden>
+    <img id="profile-photo" alt="" referrerpolicy="no-referrer" hidden>
+    <strong id="profile-name"></strong>
+    <span id="profile-email"></span>
+    <button type="button" id="profile-edit">নাম পরিবর্তন</button>
+    <form id="profile-form" hidden>
+      <input type="text" id="profile-input" maxlength="40" required aria-label="প্রদর্শিত নাম">
+      <button type="submit">সংরক্ষণ</button>
+    </form>
+    <p id="profile-message" role="status"></p>
+  </div>
   <div id="account-tabs" hidden>
     <button type="button" data-tab="recent" class="on">সাম্প্রতিক</button>
     <button type="button" data-tab="favorites">প্রিয় গান</button>
@@ -216,7 +240,7 @@ def build_account_html(rows):
     html = (
         ALL_SONGS_TEMPLATE
         .replace(_ALL_SONGS_HERO_BLOCK, account_hero)
-        .replace(_ALL_SONGS_SCRIPT_BLOCK, '    <script src="js/account.js"></script>')
+        .replace(_ALL_SONGS_SCRIPT_BLOCK, '    <script src="js/account.js"></script>\n    <script src="js/profile.js"></script>')
         .replace("{{NAV}}", render_nav("account.html"))
         .replace('content="index, follow"', 'content="noindex"')
         .replace("{{PAGE_TITLE}}", "আমার পাতা | আলোময় সঙ্গীত")
