@@ -348,6 +348,7 @@
 <body>
        <!-- ShareThis removed for now (see how-txt item 51): <div class="sharethis-sticky-share-buttons"></div> -->
 
+<link rel="stylesheet" href="css/library.css">
 <div class="topnav" id="myTopnav">
   <div class="logo-section">
     <a href="index.html">
@@ -364,11 +365,16 @@
     <a href="albums.html" class="active">অ্যালবাম তালিকা</a>
     <a href="all-songs.html">সব গান</a>
     <a href="stat.html">পরিসংখ্যান</a>
+    <a href="account.html" id="account-link" hidden>আমার পাতা</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
   </a>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/library.js"></script>
 
 <div class="backdrop">
   <div class="glow glow-1"></div>
@@ -398,7 +404,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আবুল কাশেম-গুচ্ছ ১</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">২৭টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/akhi-jole-vasi.html">
@@ -408,7 +414,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আঁখি জলে ভাসি</div>
           <div class="fcard-singer">প্রত্যয় শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/allahke-sotyi-valobase-ze.html">
@@ -418,7 +424,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আল্লাহকে সত্যি ভালবাসে যে</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/alor-moshal.html">
@@ -428,7 +434,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আলোর মশাল</div>
           <div class="fcard-singer">হাসনা হেনা আফরীন</div>
-          <div class="fcard-count">১১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/alor-prova.html">
@@ -438,7 +444,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আলোর প্রভা</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/amar-priyo-ma.html">
@@ -448,7 +454,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আমার প্রিয় মা</div>
           <div class="fcard-singer">কাফেলা শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/apon-ghor.html">
@@ -458,7 +464,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আপন ঘর</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/baje-dukher-bin.html">
@@ -468,7 +474,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বাজে দুঃখের বীন</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bikeler-soikote.html">
@@ -478,7 +484,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বিকেলের সৈকতে</div>
           <div class="fcard-singer">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/biplobi.html">
@@ -488,7 +494,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বাছাইকৃত বিপ্লবী গান</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">৪৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bohota-nodi.html">
@@ -498,7 +504,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বহতা নদী</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bolo-raja-ke.html">
@@ -508,7 +514,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বলো রাজা কে তোমার</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১০টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bondhon.html">
@@ -518,7 +524,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বন্ধন</div>
           <div class="fcard-singer">সাইমুম ও পাঞ্জেরি শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bornomalar-gan.html">
@@ -528,7 +534,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বর্ণমালার গান</div>
           <div class="fcard-singer">অনুপম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bukhatir-1.html">
@@ -538,7 +544,7 @@
         <div class="fcard-body">
           <div class="fcard-title">অনির্দিষ্ট</div>
           <div class="fcard-singer">Ahmed Bukhatir</div>
-          <div class="fcard-count">৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/bulbulider-gan.html">
@@ -548,7 +554,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বুলবুলিদের গান</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/chiro-omlan.html">
@@ -558,7 +564,7 @@
         <div class="fcard-body">
           <div class="fcard-title">চির অম্লান</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">১০টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/chokh-melechi.html">
@@ -568,7 +574,7 @@
         <div class="fcard-body">
           <div class="fcard-title">চোখ মেলেছি</div>
           <div class="fcard-singer">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/disha.html">
@@ -578,7 +584,7 @@
         <div class="fcard-body">
           <div class="fcard-title">দিশা</div>
           <div class="fcard-singer">বিকল্প সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/eider-gan.html">
@@ -588,7 +594,7 @@
         <div class="fcard-body">
           <div class="fcard-title">ঈদের গান</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/ektu-alor-porosh-dao.html">
@@ -598,7 +604,7 @@
         <div class="fcard-body">
           <div class="fcard-title">একটু আলোর পরশ দাও</div>
           <div class="fcard-singer">ওবায়দুল্লাহ তারেক</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/fulukirider-gan-2.html">
@@ -608,7 +614,7 @@
         <div class="fcard-body">
           <div class="fcard-title">ফুলকুঁড়িদের গান -২</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/ganer-pakhi.html">
@@ -618,7 +624,7 @@
         <div class="fcard-body">
           <div class="fcard-title">গানের পাখি</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/hamd.html">
@@ -628,7 +634,7 @@
         <div class="fcard-body">
           <div class="fcard-title">হামদ</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/herar-pothe.html">
@@ -638,7 +644,7 @@
         <div class="fcard-body">
           <div class="fcard-title">হেরার পথে</div>
           <div class="fcard-singer">বিকল্প সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/hijol-boner-pakhi.html">
@@ -648,7 +654,7 @@
         <div class="fcard-body">
           <div class="fcard-title">হিজল বনের পাখি</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/hridoypurer-giti.html">
@@ -658,7 +664,7 @@
         <div class="fcard-body">
           <div class="fcard-title">হৃদয়পুরের গীতি</div>
           <div class="fcard-singer">প্রত্যয় শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/imaner-pothe.html">
@@ -668,7 +674,7 @@
         <div class="fcard-body">
           <div class="fcard-title">ঈমানের পথে</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jaima-1.html">
@@ -678,7 +684,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জাইমা নূর বাছাইকৃত – ০১</div>
           <div class="fcard-singer">জাইমা নূর</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jaima-2.html">
@@ -688,7 +694,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জাইমা নূর বাছাইকৃত – ০২</div>
           <div class="fcard-singer">জাইমা নূর</div>
-          <div class="fcard-count">১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jaima-3.html">
@@ -698,7 +704,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জাইমা নূর বাছাইকৃত – ০৩</div>
           <div class="fcard-singer">জাইমা নূর</div>
-          <div class="fcard-count">১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jannater-nishan.html">
@@ -708,7 +714,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জান্নাতের নিশান</div>
           <div class="fcard-singer">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jibon-namer-chotto-ghuri.html">
@@ -718,7 +724,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জীবন নামের ছোট্ট ঘুড়ি</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jibon-pakhi-zay-ure.html">
@@ -728,7 +734,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জীবন পাখি যায় উড়ে</div>
           <div class="fcard-singer">সৃজন সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৬টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jihadi.html">
@@ -738,7 +744,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জিহাদী গান গুচ্ছ</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">৬টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/jozba.html">
@@ -748,7 +754,7 @@
         <div class="fcard-body">
           <div class="fcard-title">জযবা</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/kabar-pothik.html">
@@ -758,7 +764,7 @@
         <div class="fcard-body">
           <div class="fcard-title">কাবার পথিক</div>
           <div class="fcard-singer">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/kamini-futeche-bone.html">
@@ -768,7 +774,7 @@
         <div class="fcard-body">
           <div class="fcard-title">কামিনী ফুটেছে বনে</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/ke-elo-modinay.html">
@@ -778,7 +784,7 @@
         <div class="fcard-body">
           <div class="fcard-title">কে এলো মদীনায়</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/kiser-bytha-baje.html">
@@ -788,7 +794,7 @@
         <div class="fcard-body">
           <div class="fcard-title">কিসের ব্যথা বাজে</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/mahe-ramjaner-gan.html">
@@ -798,7 +804,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মাহে রমজানের গান</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/meghmukto.html">
@@ -808,7 +814,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মেঘমুক্ত আকাশ</div>
           <div class="fcard-singer">মাসুদ রানা</div>
-          <div class="fcard-count">১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/mejbah-1.html">
@@ -818,7 +824,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আবু তৈয়ব মেজবাহ -১</div>
           <div class="fcard-singer">আবু তৈয়ব মেজবাহ</div>
-          <div class="fcard-count">৭টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/mollik-1.html">
@@ -828,7 +834,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মল্লিক গুচ্ছ - ০১</div>
           <div class="fcard-singer">মতিউর রহমান মল্লিক</div>
-          <div class="fcard-count">১১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/mon-mohajon.html">
@@ -838,7 +844,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মন মহাজন</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">৮টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/monon.html">
@@ -848,7 +854,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মনন</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/moshiur-1.html">
@@ -858,7 +864,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মশিউর বাছাইকৃত – ০১</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/muslim-aj-utho.html">
@@ -868,7 +874,7 @@
         <div class="fcard-body">
           <div class="fcard-title">মুসলিম আজ ওঠো</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/naate-rasul.html">
@@ -878,7 +884,7 @@
         <div class="fcard-body">
           <div class="fcard-title">নাতে রাসুল (সা)</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/najrana.html">
@@ -888,7 +894,7 @@
         <div class="fcard-body">
           <div class="fcard-title">নজরানা</div>
           <div class="fcard-singer">প্রত্যাশা সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৬টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/niyom-moto-cholo.html">
@@ -898,7 +904,7 @@
         <div class="fcard-body">
           <div class="fcard-title">নিয়ম মতো চলে‌‌‌‌‌‌‌‌‌া</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৭টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/notun-kichu-koro.html">
@@ -908,7 +914,7 @@
         <div class="fcard-body">
           <div class="fcard-title">নতুন কিছু কর</div>
           <div class="fcard-singer">জাগরণ শিল্পী গোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/obaydullah-1.html">
@@ -918,7 +924,7 @@
         <div class="fcard-body">
           <div class="fcard-title">ওবায়দুল্লাহ তারেক বাছাইকৃত – ০১</div>
           <div class="fcard-singer">ওবায়দুল্লাহ তারেক</div>
-          <div class="fcard-count">৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/onupranon.html">
@@ -928,7 +934,7 @@
         <div class="fcard-body">
           <div class="fcard-title">অনুপ্রাণন</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/pahar-jhorna.html">
@@ -938,7 +944,7 @@
         <div class="fcard-body">
           <div class="fcard-title">পাহাড়ী ঝরণা</div>
           <div class="fcard-singer">টাইফুন শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/parody.html">
@@ -948,7 +954,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্যারোডি গান</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">৬টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/pran-khuje-pai.html">
@@ -958,7 +964,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্রাণ খুঁজে পাই</div>
           <div class="fcard-singer">টাইফুন শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/prothom-fota-ful.html">
@@ -968,7 +974,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্রথম ফোটা ফুল</div>
           <div class="fcard-singer">টর্নেডো শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১০টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/protiti-1.html">
@@ -978,7 +984,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্রতীতি - ০১</div>
           <div class="fcard-singer">মতিউর রহমান মল্লিক</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/protiti-2.html">
@@ -988,7 +994,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্রতিতী - ০২</div>
           <div class="fcard-singer">মতিউর রহমান মল্লিক</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/provu-tomar-mohima.html">
@@ -998,7 +1004,7 @@
         <div class="fcard-body">
           <div class="fcard-title">প্রভু তোমার মহিমা</div>
           <div class="fcard-singer">আল আমিন সায়েম</div>
-          <div class="fcard-count">১১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/regional.html">
@@ -1008,7 +1014,7 @@
         <div class="fcard-body">
           <div class="fcard-title">আঞ্চলিক গান</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">৬টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/rodela-dupur.html">
@@ -1018,7 +1024,7 @@
         <div class="fcard-body">
           <div class="fcard-title">রোদেলা দুপুর</div>
           <div class="fcard-singer">সন্দীপন শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/rokon-1.html">
@@ -1028,7 +1034,7 @@
         <div class="fcard-body">
           <div class="fcard-title">রোকনুজ্জামান বাছাইকৃত – ০১</div>
           <div class="fcard-singer">রোকনুজ্জামান</div>
-          <div class="fcard-count">১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/ruper-nodi.html">
@@ -1038,7 +1044,7 @@
         <div class="fcard-body">
           <div class="fcard-title">রূপের নদী (সাইমুম-৪১)</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/saimum-5.html">
@@ -1048,7 +1054,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সাইমুম – ৫</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/selected-1.html">
@@ -1058,7 +1064,7 @@
         <div class="fcard-body">
           <div class="fcard-title">বাছাইকৃত-১</div>
           <div class="fcard-singer">মশিউর রহমান</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/shahidi-gan.html">
@@ -1068,7 +1074,7 @@
         <div class="fcard-body">
           <div class="fcard-title">শহীদি গান</div>
           <div class="fcard-singer"></div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/shilpir-tuli.html">
@@ -1078,7 +1084,7 @@
         <div class="fcard-body">
           <div class="fcard-title">শিল্পীর তুলি</div>
           <div class="fcard-singer">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/sobuj-digonter-gan.html">
@@ -1088,7 +1094,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সবুজ দিগন্তের গান</div>
           <div class="fcard-singer">আমিরুল মোমেনিন মানিক</div>
-          <div class="fcard-count">১১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/sonar-nolok.html">
@@ -1098,7 +1104,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সোনার নোলক</div>
           <div class="fcard-singer">বিকল্প সাহিত্য সাংস্কৃতিক সংসদ</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/sondipon.html">
@@ -1108,7 +1114,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সন্দীপন.</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">১৫টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/spondon.html">
@@ -1118,7 +1124,7 @@
         <div class="fcard-body">
           <div class="fcard-title">স্পন্দন</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">৮টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/surer-lohori.html">
@@ -1128,7 +1134,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সুরের লহরী</div>
           <div class="fcard-singer">জাগরণ শিল্পী গোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/surma-parer-gan.html">
@@ -1138,7 +1144,7 @@
         <div class="fcard-body">
           <div class="fcard-title">সুরমা পাড়ের গান</div>
           <div class="fcard-singer">দিশারী শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/swopner-khela-ghor.html">
@@ -1148,7 +1154,7 @@
         <div class="fcard-body">
           <div class="fcard-title">স্বপ্নের খেলা ঘর</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১২টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/swopner-mukure.html">
@@ -1158,7 +1164,7 @@
         <div class="fcard-body">
           <div class="fcard-title">স্বপ্নের মুকুরে</div>
           <div class="fcard-singer">দিশারী শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/swopner-rongdhonu.html">
@@ -1168,7 +1174,7 @@
         <div class="fcard-body">
           <div class="fcard-title">স্বপ্নের রংধনু</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/swopno-ghuri.html">
@@ -1178,7 +1184,7 @@
         <div class="fcard-body">
           <div class="fcard-title">স্বপ্ন ঘুড়ি</div>
           <div class="fcard-singer">আব্দুশ শাকুর তুহিন</div>
-          <div class="fcard-count">১০টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/tariq-munawar-1.html">
@@ -1188,7 +1194,7 @@
         <div class="fcard-body">
           <div class="fcard-title">তারিক মুনাওয়ার-০১</div>
           <div class="fcard-singer">তারিক মুনাওয়ার</div>
-          <div class="fcard-count">১০টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/tariq-munawar-3.html">
@@ -1198,7 +1204,7 @@
         <div class="fcard-body">
           <div class="fcard-title">তারিক মুনাওয়ার-০৩</div>
           <div class="fcard-singer">তারিক মুনাওয়ার</div>
-          <div class="fcard-count">৩১টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/tomake-shudhu-mone-hoy.html">
@@ -1208,7 +1214,7 @@
         <div class="fcard-body">
           <div class="fcard-title">তোমাকেই শুধু মনে হয়</div>
           <div class="fcard-singer">সাইমুম শিল্পীগোষ্ঠী</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/tomari-jonyo-mon-kande.html">
@@ -1218,7 +1224,7 @@
         <div class="fcard-body">
           <div class="fcard-title">তোমারই জন্য মন কাঁদে</div>
           <div class="fcard-singer">তারিক মুনাওয়ার</div>
-          <div class="fcard-count">১৪টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       <a class="fcard" href="players/uttoron.html">
@@ -1228,7 +1234,7 @@
         <div class="fcard-body">
           <div class="fcard-title">উত্তরণ</div>
           <div class="fcard-singer">সাইফুল্লাহ মানছুর</div>
-          <div class="fcard-count">১৩টি গান</div>
+          <div class="fcard-count">০টি গান</div>
         </div>
       </a>
       </div>

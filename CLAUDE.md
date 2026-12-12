@@ -19,7 +19,7 @@ Don't change any other html unless mentioned, so usually 'all pages' would mean 
 
 `radio/songs.csv` is the single source of truth for every song: columns are
 `Song, album, singer, group, writer, album_art, tune, src, genre, subgenre, language,
-tags, album_en`. `album_en` is the slug used everywhere to key an album to its
+tags, album_en, id`. `album_en` is the slug used everywhere to key an album to its
 generated files.
 
 **`python3 build_pages.py` is the single generator script for the whole site — run it
@@ -79,6 +79,16 @@ merge-with-existing step preserving anything). `players/template.html` /
 `players/template.js` are leftover reference templates from the old
 per-track-JS-array generator — no longer wired into generation at all, kept
 only as historical reference.
+
+## Accounts (Supabase + Google sign-in)
+
+- `id` (last CSV column) is each song's permanent key for favorites, playlists and
+  history. `build_pages.py` fills it in for new rows; never change or regenerate one.
+- `js/auth.js` (sign-in, publishable key), `js/library.js` (heart/playlist buttons,
+  play history), `js/account.js` + generated `account.html` (dashboard and feedback),
+  `css/library.css`. `render_nav()` includes them on every page.
+- `supabase/schema.sql` holds the tables and row-level security; it is run by hand in
+  the Supabase SQL editor.
 
 ## Site structure
 

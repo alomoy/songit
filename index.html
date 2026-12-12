@@ -741,6 +741,7 @@
 <body>
   <!-- ShareThis removed for now (see how-txt item 51): <div class="sharethis-sticky-share-buttons"></div> -->
 
+<link rel="stylesheet" href="css/library.css">
 <div class="topnav" id="myTopnav">
   <div class="logo-section">
     <a href="index.html">
@@ -757,11 +758,16 @@
     <a href="albums.html">অ্যালবাম তালিকা</a>
     <a href="all-songs.html">সব গান</a>
     <a href="stat.html">পরিসংখ্যান</a>
+    <a href="account.html" id="account-link" hidden>আমার পাতা</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
   </a>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/library.js"></script>
 
 <div class="search-hero">
   <h1 class="tagline">আলোময় <span class="accent">সঙ্গীত</span></h1>
@@ -811,6 +817,7 @@
         <input type="range" min="0" max="100" value="99" class="volume_slider" onclick="event.stopPropagation()" onchange="setVolume()">
       </div>
     </div>
+    <button type="button" id="player-fav" title="প্রিয় তালিকা" aria-label="প্রিয় তালিকা" aria-pressed="false"><i class="fa fa-heart fa-2x"></i></button>
     <a id="download-link" href="" download class="btn btn-primary btn-lg"><i class="fa fa-solid fa-download"></i></a>
   </div>
   <div class="details">
@@ -896,6 +903,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,
@@ -997,6 +1005,7 @@ fetch('radio/songs.csv')
             const image = (song.album_art || '').trim() || STOCK_IMAGES[i % STOCK_IMAGES.length];
 
             const li = document.createElement('li');
+            li.dataset.id = song.id;
             li.dataset.name = name;
             li.dataset.artist = artist;
             li.dataset.album = album;

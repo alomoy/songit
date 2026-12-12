@@ -1,0 +1,59 @@
+/* Signed-in features: row buttons, playlist dialog, account page. */
+#auth-btn[hidden], #account-link[hidden], #signin-box[hidden], #account-tabs[hidden],
+#list-controls[hidden], #playlist-bar[hidden], #feedback-form[hidden], #song-list-wrap[hidden], #player-root[hidden] { display: none !important; }
+
+.song-list .song-fav, .song-list .song-add {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0; flex-shrink: 0; cursor: pointer;
+  border-radius: 50%; border: 1px solid var(--panel-border);
+  background: rgba(6, 10, 22, 0.55); color: var(--text); font-size: 0.72rem;
+}
+.song-list .song-fav:hover, .song-list .song-add:hover { border-color: var(--accent-a); color: var(--accent-a); }
+.song-list .song-fav.on { color: #ff4fd8; border-color: #ff4fd8; }
+@media (max-width: 480px) {
+  .song-list .song-actions { display: grid; grid-template-columns: auto auto; }
+}
+
+.lib-backdrop {
+  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(3, 6, 14, 0.75);
+}
+.lib-dialog {
+  width: 100%; max-width: 360px; max-height: 80vh; overflow-y: auto; padding: 20px;
+  border-radius: 14px; border: 1px solid var(--panel-border); background: #10172f; color: var(--text);
+}
+.lib-dialog h3 { margin: 0 0 4px; }
+.lib-song { margin: 0 0 12px; color: var(--text-dim); }
+.lib-lists label { display: flex; gap: 10px; align-items: center; padding: 8px 0; cursor: pointer; }
+.lib-dialog form { display: flex; gap: 8px; margin: 12px 0; }
+.lib-dialog form input { flex: 1; min-width: 0; }
+.lib-dialog input:not([type=checkbox]), .lib-dialog button, #playlist-bar select, #playlist-bar button,
+#feedback-form textarea, #feedback-form button, #signin-box button, #account-tabs button {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--panel-border);
+  background: #0b1124; color: var(--text); font: inherit;
+}
+.lib-dialog button, #playlist-bar button, #feedback-form button, #signin-box button, #account-tabs button { cursor: pointer; }
+.lib-close { width: 100%; }
+
+.lib-toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 2100; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: 999px; border: 1px solid var(--panel-border);
+  background: #10172f; color: #eaf0ff;
+}
+
+#account-tabs, #playlist-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px; }
+#playlist-bar { margin: 12px 0 0; }
+#account-tabs button.on { border-color: var(--accent-a); color: var(--accent-a); }
+#feedback-form textarea { width: 100%; min-height: 130px; margin: 0 0 10px; resize: vertical; }
+
+/* Heart in the player bar, after the volume button. The seek bar gives up the
+   room, so the player keeps its width. */
+#player-root .seek_slider { flex: 1 1 0; min-width: 0; }
+#player-root .slider_container > :not(.seek_slider) { flex-shrink: 0; }
+#player-fav {
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  padding: calc(15 * var(--icon-unit)) calc(10 * var(--icon-unit));
+  border: 0; background: none; color: var(--text); opacity: 0.8; font-size: calc(16 * var(--icon-unit));
+}
+#player-fav:hover { opacity: 1; }
+#player-fav.on { color: #ff4fd8; opacity: 1; }

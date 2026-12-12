@@ -197,6 +197,7 @@
 </head>
 <body>
 
+<link rel="stylesheet" href="css/library.css">
 <div class="topnav" id="myTopnav">
   <div class="logo-section">
     <a href="index.html">
@@ -213,11 +214,16 @@
     <a href="albums.html">অ্যালবাম তালিকা</a>
     <a href="all-songs.html">সব গান</a>
     <a href="stat.html" class="active">পরিসংখ্যান</a>
+    <a href="account.html" id="account-link" hidden>আমার পাতা</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
   </a>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/auth.js"></script>
+<script src="js/library.js"></script>
 
 <div class="backdrop">
   <div class="glow glow-1"></div>

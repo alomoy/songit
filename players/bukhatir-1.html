@@ -741,6 +741,7 @@
 <body>
   <!-- ShareThis removed for now (see how-txt item 51): <div class="sharethis-sticky-share-buttons"></div> -->
 
+<link rel="stylesheet" href="../css/library.css">
 <div class="topnav" id="myTopnav">
   <div class="logo-section">
     <a href="../index.html">
@@ -757,11 +758,16 @@
     <a href="../albums.html">অ্যালবাম তালিকা</a>
     <a href="../all-songs.html">সব গান</a>
     <a href="../stat.html">পরিসংখ্যান</a>
+    <a href="../account.html" id="account-link" hidden>আমার পাতা</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
   </a>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/library.js"></script>
 
 <div class="search-hero">
   <h1 class="tagline">অনির্দিষ্ট</h1>
@@ -781,9 +787,9 @@
 <div class="list-loading" id="list-loading"><i class="fa fa-spinner fa-spin"></i></div>
 <div class="song-list-wrap js-reveal" id="song-list-wrap">
   <ol class="song-list" id="song-list">
-<li data-name="Atfalana Our Children" data-artist="Ahmed Bukhatir" data-album="অনির্দিষ্ট" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/mount.jpg" data-path="https://www.dropbox.com/scl/fi/4ktmtiff4a5pdor/Atfalana-our-children.mp3?rlkey=8wj3815e6mx9nsdg121iajua1&amp;st=kzughpo4&amp;dl=1" data-search="atfalana our children অনির্দিষ্ট ahmed bukhatir english"><div class="song-info"><a class="song-name" href="../all-songs.html?query=Atfalana%20Our%20Children" target="_blank" rel="noopener" onclick="event.stopPropagation()">Atfalana Our Children</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/4ktmtiff4a5pdor/Atfalana-our-children.mp3?rlkey=8wj3815e6mx9nsdg121iajua1&amp;st=kzughpo4&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
-<li data-name="Last Breath" data-artist="Ahmed Bukhatir" data-album="অনির্দিষ্ট" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/nature.jpg" data-path="https://www.dropbox.com/scl/fi/up0xz2ty2vf5hwd/last-breath.mp3?rlkey=06sas9fjrkodf4salz4e41nta&amp;st=5q771bdw&amp;dl=1" data-search="last breath অনির্দিষ্ট ahmed bukhatir english"><div class="song-info"><a class="song-name" href="../all-songs.html?query=Last%20Breath" target="_blank" rel="noopener" onclick="event.stopPropagation()">Last Breath</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/up0xz2ty2vf5hwd/last-breath.mp3?rlkey=06sas9fjrkodf4salz4e41nta&amp;st=5q771bdw&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
-<li data-name="ইকরা কালামাল্লাহ" data-artist="Ahmed Bukhatir" data-album="বাছাইকৃত-১" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/trail.jpg" data-path="https://www.dropbox.com/scl/fi/uinceqx7pfxe7lyujja64/iqra-kalamallah.mp3?rlkey=ypy29sx9qfo5axhqfjycyl8ym&amp;st=wlxjroq4&amp;dl=1" data-search="ইকরা কালামাল্লাহ বাছাইকৃত-১ ahmed bukhatir"><div class="song-info"><a class="song-name" href="../all-songs.html?query=%E0%A6%87%E0%A6%95%E0%A6%B0%E0%A6%BE%20%E0%A6%95%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B2%E0%A7%8D%E0%A6%B2%E0%A6%BE%E0%A6%B9" target="_blank" rel="noopener" onclick="event.stopPropagation()">ইকরা কালামাল্লাহ</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/uinceqx7pfxe7lyujja64/iqra-kalamallah.mp3?rlkey=ypy29sx9qfo5axhqfjycyl8ym&amp;st=wlxjroq4&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
+<li data-id="cc7fefc8cc" data-name="Atfalana Our Children" data-artist="Ahmed Bukhatir" data-album="অনির্দিষ্ট" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/mount.jpg" data-path="https://www.dropbox.com/scl/fi/4ktmtiff4a5pdor/Atfalana-our-children.mp3?rlkey=8wj3815e6mx9nsdg121iajua1&amp;st=kzughpo4&amp;dl=1" data-search="atfalana our children অনির্দিষ্ট ahmed bukhatir english"><div class="song-info"><a class="song-name" href="../all-songs.html?query=Atfalana%20Our%20Children" target="_blank" rel="noopener" onclick="event.stopPropagation()">Atfalana Our Children</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/4ktmtiff4a5pdor/Atfalana-our-children.mp3?rlkey=8wj3815e6mx9nsdg121iajua1&amp;st=kzughpo4&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
+<li data-id="90145332b5" data-name="Last Breath" data-artist="Ahmed Bukhatir" data-album="অনির্দিষ্ট" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/nature.jpg" data-path="https://www.dropbox.com/scl/fi/up0xz2ty2vf5hwd/last-breath.mp3?rlkey=06sas9fjrkodf4salz4e41nta&amp;st=5q771bdw&amp;dl=1" data-search="last breath অনির্দিষ্ট ahmed bukhatir english"><div class="song-info"><a class="song-name" href="../all-songs.html?query=Last%20Breath" target="_blank" rel="noopener" onclick="event.stopPropagation()">Last Breath</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/up0xz2ty2vf5hwd/last-breath.mp3?rlkey=06sas9fjrkodf4salz4e41nta&amp;st=5q771bdw&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
+<li data-id="a544c9e32a" data-name="ইকরা কালামাল্লাহ" data-artist="Ahmed Bukhatir" data-album="বাছাইকৃত-১" data-singer="Ahmed Bukhatir" data-group="" data-genre="" data-subgenre="" data-image="../images/trail.jpg" data-path="https://www.dropbox.com/scl/fi/uinceqx7pfxe7lyujja64/iqra-kalamallah.mp3?rlkey=ypy29sx9qfo5axhqfjycyl8ym&amp;st=wlxjroq4&amp;dl=1" data-search="ইকরা কালামাল্লাহ বাছাইকৃত-১ ahmed bukhatir"><div class="song-info"><a class="song-name" href="../all-songs.html?query=%E0%A6%87%E0%A6%95%E0%A6%B0%E0%A6%BE%20%E0%A6%95%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B2%E0%A7%8D%E0%A6%B2%E0%A6%BE%E0%A6%B9" target="_blank" rel="noopener" onclick="event.stopPropagation()">ইকরা কালামাল্লাহ</a><span class="song-link" aria-hidden="true"></span><a class="song-tag" href="../all-songs.html?query=Ahmed%20Bukhatir" target="_blank" rel="noopener" onclick="event.stopPropagation()">Ahmed Bukhatir</a></div><div class="song-actions"><span class="song-play" aria-hidden="true"><i class="fa fa-play"></i></span><a class="song-download" href="https://www.dropbox.com/scl/fi/uinceqx7pfxe7lyujja64/iqra-kalamallah.mp3?rlkey=ypy29sx9qfo5axhqfjycyl8ym&amp;st=wlxjroq4&amp;dl=1" download target="_blank" rel="noopener" aria-label="ডাউনলোড" onclick="event.stopPropagation()"><i class="fa fa-solid fa-download"></i></a></div></li>
     <li class="song-list-loading" id="no-match-row" style="display:none">কোনো গান পাওয়া যায়নি।</li>
   </ol>
 </div>
@@ -812,6 +818,7 @@
         <input type="range" min="0" max="100" value="99" class="volume_slider" onclick="event.stopPropagation()" onchange="setVolume()">
       </div>
     </div>
+    <button type="button" id="player-fav" title="প্রিয় তালিকা" aria-label="প্রিয় তালিকা" aria-pressed="false"><i class="fa fa-heart fa-2x"></i></button>
     <a id="download-link" href="" download class="btn btn-primary btn-lg"><i class="fa fa-solid fa-download"></i></a>
   </div>
   <div class="details">
@@ -897,6 +904,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,

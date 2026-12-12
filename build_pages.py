@@ -38,6 +38,7 @@ Run this whenever songs.csv changes.
 """
 
 import csv
+import secrets
 import glob
 import html
 import os
@@ -86,6 +87,47 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+def ensure_song_ids():
+    """Give every row without one a permanent random `id` in songs.csv.
+    Favorites and playlists are stored against it (see supabase/schema.sql),
+    so an existing id must never change. Lines are appended to rather than
+    re-serialised, to leave the rest of the file byte-for-byte alone."""
+    with open(CSV_PATH, encoding="utf-8", newline="") as f:
+        lines = f.read().splitlines(keepends=True)
+    rows = list(csv.reader(lines))
+    if len(rows) != len(lines):
+        raise SystemExit("songs.csv has a multi-line field; add ids by hand")
+    header = rows[0]
+    has_column = "id" in header
+    if has_column and header[-1] != "id":
+        raise SystemExit("keep `id` as the last column of songs.csv")
+    width = len(header) - 1 if has_column else len(header)  # columns before id
+    used = {r[width] for r in rows[1:] if len(r) > width}
+    out, added = [], 0
+    for i, (line, row) in enumerate(zip(lines, rows)):
+        body = line.rstrip("\r\n")
+        end = line[len(body):]
+        if i == 0:
+            out.append(line if has_column else body + ",id" + end)
+            continue
+        if not body.strip() or (has_column and len(row) > width and row[width]):
+            out.append(line)
+            continue
+        new_id = secrets.token_hex(5)
+        while new_id in used:
+            new_id = secrets.token_hex(5)
+        used.add(new_id)
+        if has_column and len(row) > width:  # the id cell exists but is empty
+            out.append(body + new_id + end)
+        else:
+            out.append(body + "," * max(width - len(row), 0) + "," + new_id + end)
+        added += 1
+    if added or not has_column:
+        with open(CSV_PATH, "w", encoding="utf-8", newline="") as f:
+            f.write("".join(out))
+    return added
+
+
 def load_rows():
     with open(CSV_PATH, encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -97,7 +139,9 @@ def render_nav(active_href, prefix=""):
         return f'    <a href="{prefix}{href}"{cls}>{label}</a>'
 
     links = "\n".join(nav_link(href, label) for href, label in NAV_ITEMS)
-    return f'''<div class="topnav" id="myTopnav">
+    account_cls = ' class="active"' if active_href == "account.html" else ""
+    return f'''<link rel="stylesheet" href="{prefix}css/library.css">
+<div class="topnav" id="myTopnav">
   <div class="logo-section">
     <a href="{prefix}index.html">
       <img src="{prefix}{LOGO_PATH}" alt="Alomoy Sangeet Logo">
@@ -109,16 +153,73 @@ def render_nav(active_href, prefix=""):
   </div>
   <div class="menu">
 {links}
+    <a href="{prefix}account.html" id="account-link"{account_cls} hidden>আমার পাতা</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>
   </a>
-</div>'''
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{prefix}js/auth.js"></script>
+<script src="{prefix}js/library.js"></script>'''
 
 
 # ---------------------------------------------------------------------------
 # players/<album_en>.html
 # ---------------------------------------------------------------------------
+
+# account.html: the signed-in user's recent songs, favorites, playlists and
+# feedback form. Same template as all-songs.html with every song baked in;
+# js/account.js shows the user's subset.
+
+def build_account_html(rows):
+    hero = _ALL_SONGS_HERO_BLOCK
+    controls = hero[hero.index('<div class="search-row">'):hero.rindex("</div>")]
+    account_hero = f'''<div class="search-hero">
+  <h1 class="tagline">আমার <span class="accent">পাতা</span></h1>
+  <div id="signin-box">
+    <p>প্রিয় গান ও প্লেলিস্ট রাখতে লগইন করুন।</p>
+    <button type="button" id="signin-btn">Google দিয়ে লগইন</button>
+  </div>
+  <div id="account-tabs" hidden>
+    <button type="button" data-tab="recent" class="on">সাম্প্রতিক</button>
+    <button type="button" data-tab="favorites">প্রিয় গান</button>
+    <button type="button" data-tab="playlists">প্লেলিস্ট</button>
+    <button type="button" data-tab="feedback">মতামত</button>
+  </div>
+  <div id="playlist-bar" hidden>
+    <select id="playlistSelect" aria-label="প্লেলিস্ট"></select>
+    <button type="button" id="playlist-delete">প্লেলিস্ট মুছুন</button>
+  </div>
+  <div id="list-controls" hidden>
+  {controls}  </div>
+  <form id="feedback-form" hidden>
+    <textarea id="feedback-text" maxlength="2000" required placeholder="আপনার মতামত লিখুন..."></textarea>
+    <button type="submit">পাঠান</button>
+  </form>
+</div>'''
+
+    songs = load_all_songs(rows)
+    items_html = "\n".join(song_li_html(s, i) for i, s in enumerate(songs))
+    html = (
+        ALL_SONGS_TEMPLATE
+        .replace(_ALL_SONGS_HERO_BLOCK, account_hero)
+        .replace(_ALL_SONGS_SCRIPT_BLOCK, '    <script src="js/account.js"></script>')
+        .replace("{{NAV}}", render_nav("account.html"))
+        .replace('content="index, follow"', 'content="noindex"')
+        .replace("{{PAGE_TITLE}}", "আমার পাতা | আলোময় সঙ্গীত")
+        .replace("{{PAGE_DESCRIPTION}}", esc(GENERIC_PAGE_DESCRIPTION))
+        .replace("{{CANONICAL_URL}}", f"{SITE_BASE_URL}/account.html")
+        .replace("{{BREADCRUMB_NAME}}", "আমার পাতা")
+        .replace("{{SONG_ITEMS}}", items_html)
+        .replace("{{TOTAL_COUNT_LINE}}", "")
+    )
+    for key in ("album", "singer", "group", "genre", "subgenre"):
+        options = dropdown_options_html(s.get(key) for s in songs)
+        html = html.replace("{{%s_OPTIONS}}" % key.upper(), options)
+    return html
+
 
 def group_rows_by_album(rows):
     by_album = defaultdict(list)
@@ -470,7 +571,7 @@ def song_li_html(song, index, href_prefix="", show_album=True):
     chained_html = SONG_LINK_HTML.join(parts)
 
     return (
-        f'<li data-name="{esc(name)}" data-artist="{esc(artist)}" data-album="{esc(album)}" '
+        f'<li data-id="{esc(song["id"])}" data-name="{esc(name)}" data-artist="{esc(artist)}" data-album="{esc(album)}" '
         f'data-singer="{esc(singer)}" data-group="{esc(group)}" data-genre="{esc(genre)}" '
         f'data-subgenre="{esc(subgenre)}" data-image="{esc(image)}" data-path="{esc(path)}" '
         f'data-search="{esc(search_text)}">'
@@ -651,6 +752,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,
@@ -813,6 +915,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,
@@ -977,6 +1080,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,
@@ -1078,6 +1182,7 @@ fetch('radio/songs.csv')
             const image = (song.album_art || '').trim() || STOCK_IMAGES[i % STOCK_IMAGES.length];
 
             const li = document.createElement('li');
+            li.dataset.id = song.id;
             li.dataset.name = name;
             li.dataset.artist = artist;
             li.dataset.album = album;
@@ -3123,6 +3228,7 @@ ALL_SONGS_TEMPLATE = r'''<!DOCTYPE html>
         <input type="range" min="0" max="100" value="99" class="volume_slider" onclick="event.stopPropagation()" onchange="setVolume()">
       </div>
     </div>
+    <button type="button" id="player-fav" title="প্রিয় তালিকা" aria-label="প্রিয় তালিকা" aria-pressed="false"><i class="fa fa-heart fa-2x"></i></button>
     <a id="download-link" href="" download class="btn btn-primary btn-lg"><i class="fa fa-solid fa-download"></i></a>
   </div>
   <div class="details">
@@ -3226,6 +3332,7 @@ function loadPlayer(list, index, autoplay) {
     if (list.length === 0) return;
 
     const newTrackList = list.map(li => ({
+        id: li.dataset.id,
         name: li.dataset.name,
         artist: li.dataset.artist,
         album: li.dataset.album,
@@ -3359,6 +3466,9 @@ def build_robots_txt():
 
 
 def main():
+    added = ensure_song_ids()
+    if added:
+        print(f"songs.csv: gave {added} songs a new id")
     rows = load_rows()
 
     sync_summary = sync_players(rows)
@@ -3398,6 +3508,10 @@ def main():
     with open(os.path.join(ROOT, "stat.html"), "w", encoding="utf-8") as f:
         f.write(build_stat_html())
     print("Wrote stat.html")
+
+    with open(os.path.join(ROOT, "account.html"), "w", encoding="utf-8") as f:
+        f.write(build_account_html(rows))
+    print("Wrote account.html")
 
     sitemap_xml, n_urls = build_sitemap()
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
