@@ -78,6 +78,13 @@ NAV_ITEMS = [
     ("stat.html", "পরিসংখ্যান"),
 ]
 
+# Shown only in the mobile menu's tiles (see css/library.css).
+NAV_ICONS = {
+    "index.html": "fa-home", "singers.html": "fa-microphone-alt",
+    "albums.html": "fa-compact-disc", "all-songs.html": "fa-music",
+    "popular.html": "fa-fire", "recent.html": "fa-history", "stat.html": "fa-chart-pie",
+}
+
 BENGALI_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
 
@@ -138,7 +145,7 @@ def load_rows():
 def render_nav(active_href, prefix=""):
     def nav_link(href, label):
         cls = ' class="active"' if href == active_href else ''
-        return f'    <a href="{prefix}{href}"{cls}>{label}</a>'
+        return f'    <a href="{prefix}{href}"{cls}><i class="fa {NAV_ICONS[href]}"></i>{label}</a>'
 
     links = "\n".join(nav_link(href, label) for href, label in NAV_ITEMS)
     account_cls = ' class="active"' if active_href == "account.html" else ""
@@ -156,9 +163,9 @@ def render_nav(active_href, prefix=""):
   </div>
   <div class="menu">
 {links}
-    <a href="{prefix}account.html" id="account-link"{account_cls} hidden>আমার পাতা</a>
-    <a href="{prefix}admin.html" id="admin-link"{admin_cls} hidden>অ্যাডমিন</a>
-    <a href="javascript:void(0);" id="auth-btn" hidden>লগইন</a>
+    <a href="{prefix}account.html" id="account-link"{account_cls} hidden><i class="fa fa-user-circle"></i>আমার পাতা</a>
+    <a href="{prefix}admin.html" id="admin-link"{admin_cls} hidden><i class="fa fa-user-shield"></i>অ্যাডমিন</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden><i class="fa fa-sign-in-alt"></i><span>লগইন</span></a>
   </div>
   <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
     <i class="fa fa-bars"></i>

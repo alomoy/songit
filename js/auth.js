@@ -24,7 +24,8 @@
 
   sb.auth.onAuthStateChange((event, session) => {
     window.sbUser = session ? session.user : null;
-    authBtn.textContent = sbUser ? 'লগআউট' : 'লগইন';
+    authBtn.querySelector('span').textContent = sbUser ? 'লগআউট' : 'লগইন';
+    authBtn.querySelector('i').className = sbUser ? 'fa fa-sign-out-alt' : 'fa fa-sign-in-alt';
     authBtn.title = sbUser ? sbUser.email : '';
     const accountLink = document.getElementById('account-link');
     if (accountLink) accountLink.hidden = !sbUser;
