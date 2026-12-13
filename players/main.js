@@ -513,3 +513,6 @@ function seekUpdate() {
     total_duration.textContent = toBengaliDigits(durationMinutes + ":" + durationSeconds);
   }
 }
+
+// Carry on with what was playing on the previous page (js/persist.js).
+if (window.restorePlayback) window.restorePlayback();

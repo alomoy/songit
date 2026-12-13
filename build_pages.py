@@ -186,6 +186,7 @@ def render_nav(active_href, prefix=""):
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="{prefix}js/paging.js"></script>
+<script src="{prefix}js/persist.js"></script>
 <script src="{prefix}js/auth.js"></script>
 <script src="{prefix}js/library.js"></script>'''
 
@@ -221,7 +222,7 @@ def fill_filter_options(html, songs):
 def build_account_html(rows):
     controls = list_controls_html(date_hidden=False)
     account_hero = f'''<div class="search-hero">
-  <h1 class="tagline">আমার <span class="accent">পাতা</span></h1>
+  <h1 class="tagline"><i class="fa fa-user-circle tagline-icon" aria-hidden="true"></i>আমার <span class="accent">পাতা</span></h1>
   <div id="signin-box">
     <p>প্রিয় গান ও প্লেলিস্ট রাখতে লগইন করুন।</p>
     <button type="button" id="signin-btn">Google দিয়ে লগইন</button>
@@ -254,6 +255,7 @@ def build_account_html(rows):
     <textarea id="feedback-text" maxlength="2000" required placeholder="আপনার মতামত লিখুন..."></textarea>
     <button type="submit">পাঠান</button>
   </form>
+  <a href="privacy.html" class="privacy-link">গোপনীয়তা</a>
 </div>'''
 
     songs = load_all_songs(rows)
@@ -300,7 +302,7 @@ def build_chart_html(kind, title_word, accent_word, rows):
   <div class="count-line" id="count-line"></div>
 '''
     hero = f'''<div class="search-hero" data-chart="{kind}">
-  <h1 class="tagline">{title_word} <span class="accent">{accent_word}</span></h1>{tabs}
+  <h1 class="tagline"><i class="fa {NAV_ICONS[kind + '.html']} tagline-icon" aria-hidden="true"></i>{title_word} <span class="accent">{accent_word}</span></h1>{tabs}
   {controls}</div>'''
     title = f"{title_word} {accent_word}"
     html = (
@@ -315,6 +317,59 @@ def build_chart_html(kind, title_word, accent_word, rows):
         .replace("{{SONG_ITEMS}}", "")
     )
     return fill_filter_options(html, load_all_songs(rows))
+
+
+def build_privacy_html():
+    return PRIVACY_TEMPLATE.replace("{{NAV}}", render_nav("privacy.html"))
+
+
+# What the site stores. Keep it in step with supabase/*.sql and the scripts
+# the pages load.
+PRIVACY_TEMPLATE = r'''<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গোপনীয়তা | আলোময় সঙ্গীত</title>
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="players/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="icon" href="favicon.ico">
+<style>
+  body { background: var(--bg); }
+  .privacy { max-width: 700px; margin: 0 auto; padding: 100px 20px 120px; line-height: 1.8; text-align: left; }
+  .privacy h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+</style>
+</head>
+<body>
+{{NAV}}
+<main class="privacy">
+  <h1 class="tagline"><i class="fa fa-user-shield tagline-icon" aria-hidden="true"></i>গোপনীয়তা</h1>
+
+  <h2>লগইন ছাড়া শুনলে</h2>
+  <p>আমরা শুধু রাখি কোন গান, কোন দিন, কতবার এবং শেষ কখন শোনা হয়েছে। কে শুনেছেন তা রাখা হয় না।
+  আপনার ব্রাউজারে থাকে আজ কোন গানগুলো গোনা হয়েছে, আর এই ট্যাবে কোন গান বাজছে।</p>
+
+  <h2>লগইন করলে</h2>
+  <p>Google থেকে আপনার নাম, ইমেইল ও ছবি পাওয়া যায়। এর সঙ্গে রাখা হয় আপনার প্রদর্শিত নাম, প্রিয় গান,
+  প্লেলিস্ট, মতামত এবং শোনার ইতিহাস: কোন গান, শেষ কখন, মোট কতবার এবং কোন দিন কতবার।</p>
+
+  <h2>কে দেখতে পান</h2>
+  <p>সবাই দেখতে পান জনপ্রিয় ও সাম্প্রতিক গানের তালিকা, তবে কে শুনেছেন তা নয়। সাইটের অ্যাডমিনরা
+  অ্যাকাউন্টের নাম ও ইমেইল, প্রিয় গান, প্লেলিস্ট এবং শোনার সংখ্যা দেখতে পারেন।</p>
+
+  <h2>অন্য যেসব সেবা ব্যবহার হয়</h2>
+  <p>তথ্য রাখা হয় Supabase-এ। লগইন ও পরিদর্শনের হিসাবের জন্য Google (Analytics), এবং কিছু পাতায়
+  ShareThis-এর স্ক্রিপ্ট ব্যবহৃত হয়। গানের ফাইল আসে Dropbox-এর মতো বাইরের সার্ভার থেকে।
+  এসব সেবা আপনার আইপি ঠিকানার মতো তথ্য পেতে পারে।</p>
+
+  <h2>তথ্য মুছতে চাইলে</h2>
+  <p>প্রিয় গান ও প্লেলিস্ট আপনি নিজেই মুছতে পারেন। পুরো অ্যাকাউন্ট ও শোনার ইতিহাস মুছতে
+  <a href="account.html">আমার পাতা</a>-র “মতামত” অংশে লিখে জানান।</p>
+</main>
+</body>
+</html>
+'''
 
 
 def build_admin_html():
@@ -780,7 +835,7 @@ def build_all_songs_html(rows):
 # with a link to all-songs.html for the full list/search/filters.
 
 _ALL_SONGS_HERO_BLOCK = '''<div class="search-hero">
-  <h1 class="tagline">সব <span class="accent">গান</span></h1>
+  <h1 class="tagline"><i class="fa fa-music tagline-icon" aria-hidden="true"></i>সব <span class="accent">গান</span></h1>
   <div class="search-row">
     <i class="fa fa-search"></i>
     <input type="text" id="search-input" placeholder="গান, শিল্পী বা অ্যালবামের নাম লিখুন..." autocomplete="off">
@@ -1147,7 +1202,7 @@ function toggleMenu() {
 
 def _index_hero_html(total_bn):
     return f'''<div class="search-hero">
-  <h1 class="tagline">আলোময় <span class="accent">সঙ্গীত</span></h1>
+  <h1 class="tagline"><i class="fa fa-headphones tagline-icon" aria-hidden="true"></i>আলোময় <span class="accent">সঙ্গীত</span></h1>
   <div class="mini-stats" id="mini-stats">
     <div class="mini-stat"><i class="fas fa-record-vinyl"></i><span class="mini-stat-number" id="mini-stat-albums">-</span><span class="mini-stat-label">অ্যালবাম</span></div>
     <div class="mini-stat"><i class="fas fa-user"></i><span class="mini-stat-number" id="mini-stat-singers">-</span><span class="mini-stat-label">শিল্পী</span></div>
@@ -1169,6 +1224,7 @@ _INDEX_LIST_WRAP_BLOCK = '''<div class="song-list-wrap">
     <li class="song-list-loading" id="loading-row"><i class="fa fa-spinner fa-spin"></i> গান লোড হচ্ছে...</li>
   </ol>
   <a href="all-songs.html" class="all-songs-link all-songs-link-bottom"><i class="fa fa-music"></i> সব গান দেখুন</a>
+  <a href="privacy.html" class="privacy-link">গোপনীয়তা</a>
 </div>'''
 
 _INDEX_SCRIPT_BLOCK = r'''    <script>
@@ -1444,7 +1500,7 @@ def _player_hero_html(album, singer, total_bn, prev_album, next_album):
         "next", '<i class="fa fa-chevron-right"></i>', "পরের অ্যালবাম", next_album
     )
     return f'''<div class="search-hero">
-  <h1 class="tagline">{esc(album)}</h1>{singer_html}
+  <h1 class="tagline"><i class="fa fa-compact-disc tagline-icon" aria-hidden="true"></i>{esc(album)}</h1>{singer_html}
   <div class="search-row">
     <i class="fa fa-search"></i>
     <input type="text" id="search-input" placeholder="গান খুঁজুন..." autocomplete="off">
@@ -1722,7 +1778,7 @@ STAT_TEMPLATE = r'''<!DOCTYPE html>
 
 <div class="wrap">
   <header class="hero">
-    <h1 class="tagline">আলোময় সঙ্গীতের <span class="accent">পরিসংখ্যান</span></h1>
+    <h1 class="tagline"><i class="fa fa-chart-pie tagline-icon" aria-hidden="true"></i>আলোময় সঙ্গীতের <span class="accent">পরিসংখ্যান</span></h1>
     <div class="stats-strip" id="stats-strip">
       <a class="stat-box" href="albums.html"><i class="fas fa-record-vinyl"></i><span class="stat-number" id="stat-albums">-</span><span class="stat-label">অ্যালবাম</span></a>
       <a class="stat-box" href="singers.html"><i class="fas fa-user"></i><span class="stat-number" id="stat-singers">-</span><span class="stat-label">শিল্পী</span></a>
@@ -1733,7 +1789,7 @@ STAT_TEMPLATE = r'''<!DOCTYPE html>
 </div>
 
 <footer>
-  &copy; আলোময় সঙ্গীত — <a href="albums.html">সকল অ্যালবাম দেখুন</a>
+  &copy; আলোময় সঙ্গীত — <a href="albums.html">সকল অ্যালবাম দেখুন</a> · <a href="privacy.html">গোপনীয়তা</a>
 </footer>
 
 <script>
@@ -2138,7 +2194,7 @@ ALBUMS_TEMPLATE = r'''<!DOCTYPE html>
 
 <div class="wrap">
   <header class="hero">
-    <h1 class="tagline">সকল <span class="accent">অ্যালবাম</span></h1>
+    <h1 class="tagline"><i class="fa fa-compact-disc tagline-icon" aria-hidden="true"></i>সকল <span class="accent">অ্যালবাম</span></h1>
     <p class="sub" id="count-line">{{COUNT}}টি অ্যালবাম থেকে বেছে নিন</p>
     <div class="search-row">
       <i class="fa fa-search"></i>
@@ -2529,7 +2585,7 @@ SINGERS_TEMPLATE = r'''<!DOCTYPE html>
 
 <div class="wrap">
   <header class="hero">
-    <h1 class="tagline"><span class="accent">শিল্পী</span> তালিকা</h1>
+    <h1 class="tagline"><i class="fa fa-microphone-alt tagline-icon" aria-hidden="true"></i><span class="accent">শিল্পী</span> তালিকা</h1>
     <p class="sub" id="count-line">মোট শিল্পী: {{COUNT}}</p>
     <div class="search-row">
       <i class="fa fa-search"></i>
@@ -3316,7 +3372,7 @@ ALL_SONGS_TEMPLATE = r'''<!DOCTYPE html>
 {{NAV}}
 
 <div class="search-hero">
-  <h1 class="tagline">সব <span class="accent">গান</span></h1>
+  <h1 class="tagline"><i class="fa fa-music tagline-icon" aria-hidden="true"></i>সব <span class="accent">গান</span></h1>
   <div class="search-row">
     <i class="fa fa-search"></i>
     <input type="text" id="search-input" placeholder="গান, শিল্পী বা অ্যালবামের নাম লিখুন..." autocomplete="off">
@@ -3599,7 +3655,7 @@ def build_sitemap():
         if f.endswith(".html") and f != "template.html"
     )
     urls = ["", "albums.html", "singers.html", "all-songs.html", "stat.html",
-            "popular.html", "recent.html"]
+            "popular.html", "recent.html", "privacy.html"]
     urls += [f"players/{slug}.html" for slug in player_slugs]
 
     entries = "\n".join(
@@ -3671,9 +3727,10 @@ def main():
     print("Wrote account.html")
 
     for name, page in (
-        ("popular.html", build_chart_html("popular", "জনপ্রিয়", "গান", rows)),
+        ("popular.html", build_chart_html("popular", "শ্রোতাদের", "পছন্দ", rows)),
         ("recent.html", build_chart_html("recent", "সাম্প্রতিক", "শোনা", rows)),
         ("admin.html", build_admin_html()),
+        ("privacy.html", build_privacy_html()),
     ):
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
             f.write(page)

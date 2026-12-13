@@ -97,6 +97,10 @@ only as historical reference.
   `user_daily_plays` (per user, song and day); nothing reads it yet.
 - `js/paging.js`: song lists lay out 50 rows and add more on scroll; a page that
   filters or reorders its list must pass the result to `pageRows()`.
+- `js/persist.js`: playback carries over between pages (per tab). Pages with the
+  full player restore into it; others get a small bar.
+- `privacy.html` (generated) says what is stored; keep it in step with the SQL
+  and third-party scripts. `python3 check_links.py` reports dead audio links.
 - `supabase/profiles.sql` (run after those): each user's chosen display name,
   edited on `account.html` by `js/profile.js`.
 

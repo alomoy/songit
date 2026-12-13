@@ -172,8 +172,10 @@
 
   // The track the player is on, once players/main.js has loaded.
   function currentTrack() {
-    return typeof track_list === 'undefined' || typeof track_index === 'undefined'
-      ? null : track_list[track_index];
+    if (typeof track_list === 'undefined' || typeof track_index === 'undefined') {
+      return window.miniTrack ? window.miniTrack() : null; // js/persist.js
+    }
+    return track_list[track_index];
   }
 
   function paintPlayer() {
@@ -232,6 +234,11 @@
   document.addEventListener('playing', () => {
     const track = currentTrack();
     if (!track || !track.id) return;
+    if (track.id === window.resumedId) { // carried over from the previous page
+      window.resumedId = null;
+      lastLogged = track.id;
+      return;
+    }
     if (!sbUser) return countAnonymousPlay(track.id);
     if (track.id === lastLogged) return;
     lastLogged = track.id;

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গোপনীয়তা | আলোময় সঙ্গীত</title>
+<link rel="stylesheet" href="css/header.css">
+<link rel="stylesheet" href="players/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="icon" href="favicon.ico">
+<style>
+  body { background: var(--bg); }
+  .privacy { max-width: 700px; margin: 0 auto; padding: 100px 20px 120px; line-height: 1.8; text-align: left; }
+  .privacy h2 { font-size: 1.05rem; margin: 22px 0 6px; }
+</style>
+</head>
+<body>
+<link rel="stylesheet" href="css/library.css">
+<div class="topnav" id="myTopnav">
+  <div class="logo-section">
+    <a href="index.html">
+      <img src="images/alomoy-clean.png" alt="Alomoy Sangeet Logo">
+      <div class="company-info">
+        <strong>আলোময় সঙ্গীত</strong><br>
+        <em>সুস্থ সংস্কৃতি চর্চার দীপ্ত প্রত্যয়</em>
+      </div>
+    </a>
+  </div>
+  <div class="menu">
+    <div class="nav-group" data-group="home" data-label="শুরু" role="group" aria-label="শুরু">
+    <a href="index.html"><i class="fa fa-home"></i>হোম</a>
+    </div>
+    <div class="nav-group" data-group="browse" data-label="সংগ্রহ" role="group" aria-label="সংগ্রহ">
+    <a href="singers.html"><i class="fa fa-microphone-alt"></i>শিল্পী তালিকা</a>
+    <a href="albums.html"><i class="fa fa-compact-disc"></i>অ্যালবাম তালিকা</a>
+    <a href="all-songs.html"><i class="fa fa-music"></i>সব গান</a>
+    </div>
+    <div class="nav-group" data-group="trends" data-label="শ্রোতাদের পছন্দ" role="group" aria-label="শ্রোতাদের পছন্দ">
+    <a href="popular.html"><i class="fa fa-fire"></i>জনপ্রিয়</a>
+    <a href="recent.html"><i class="fa fa-history"></i>সাম্প্রতিক</a>
+    <a href="stat.html"><i class="fa fa-chart-pie"></i>পরিসংখ্যান</a>
+    </div>
+    <div class="nav-group" data-group="me" data-label="আমার" role="group" aria-label="আমার">
+    <a href="account.html" id="account-link" hidden><i class="fa fa-user-circle"></i>আমার পাতা</a>
+    <a href="admin.html" id="admin-link" hidden><i class="fa fa-user-shield"></i>অ্যাডমিন</a>
+    <a href="javascript:void(0);" id="auth-btn" hidden><i class="fa fa-sign-in-alt"></i><span>লগইন</span></a>
+    </div>
+  </div>
+  <a href="javascript:void(0);" class="icon" onclick="toggleMenu()">
+    <i class="fa fa-bars"></i>
+  </a>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/paging.js"></script>
+<script src="js/persist.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/library.js"></script>
+<main class="privacy">
+  <h1 class="tagline"><i class="fa fa-user-shield tagline-icon" aria-hidden="true"></i>গোপনীয়তা</h1>
+
+  <h2>লগইন ছাড়া শুনলে</h2>
+  <p>আমরা শুধু রাখি কোন গান, কোন দিন, কতবার এবং শেষ কখন শোনা হয়েছে। কে শুনেছেন তা রাখা হয় না।
+  আপনার ব্রাউজারে থাকে আজ কোন গানগুলো গোনা হয়েছে, আর এই ট্যাবে কোন গান বাজছে।</p>
+
+  <h2>লগইন করলে</h2>
+  <p>Google থেকে আপনার নাম, ইমেইল ও ছবি পাওয়া যায়। এর সঙ্গে রাখা হয় আপনার প্রদর্শিত নাম, প্রিয় গান,
+  প্লেলিস্ট, মতামত এবং শোনার ইতিহাস: কোন গান, শেষ কখন, মোট কতবার এবং কোন দিন কতবার।</p>
+
+  <h2>কে দেখতে পান</h2>
+  <p>সবাই দেখতে পান জনপ্রিয় ও সাম্প্রতিক গানের তালিকা, তবে কে শুনেছেন তা নয়। সাইটের অ্যাডমিনরা
+  অ্যাকাউন্টের নাম ও ইমেইল, প্রিয় গান, প্লেলিস্ট এবং শোনার সংখ্যা দেখতে পারেন।</p>
+
+  <h2>অন্য যেসব সেবা ব্যবহার হয়</h2>
+  <p>তথ্য রাখা হয় Supabase-এ। লগইন ও পরিদর্শনের হিসাবের জন্য Google (Analytics), এবং কিছু পাতায়
+  ShareThis-এর স্ক্রিপ্ট ব্যবহৃত হয়। গানের ফাইল আসে Dropbox-এর মতো বাইরের সার্ভার থেকে।
+  এসব সেবা আপনার আইপি ঠিকানার মতো তথ্য পেতে পারে।</p>
+
+  <h2>তথ্য মুছতে চাইলে</h2>
+  <p>প্রিয় গান ও প্লেলিস্ট আপনি নিজেই মুছতে পারেন। পুরো অ্যাকাউন্ট ও শোনার ইতিহাস মুছতে
+  <a href="account.html">আমার পাতা</a>-র “মতামত” অংশে লিখে জানান।</p>
+</main>
+</body>
+</html>
