@@ -9,6 +9,11 @@
   let rows = [];
   let stats = [];
   let order = 'favorites';
+  let view = 'song'; // popular.html: song, singer, group, album or genre
+  let catalog = []; // every song's data, for the averages
+  let rankEl = null;
+  const MIN_SONGS = 5; // fewer would let one played song top an average
+  const UNNAMED = ['', 'অনির্দিষ্ট', 'অজানা'];
   let visible = [];
   let playerLoaded = false;
 
@@ -24,10 +29,67 @@
     return `♥ ${bn(stat.favorites)} · ▶ ${bn(stat.plays)}`;
   }
 
+  // Singers, albums and so on, ranked by average plays (or favorites) per song.
+  function ranking() {
+    const byId = new Map(stats.map(s => [s.song_id, s]));
+    const groups = new Map();
+    catalog.forEach(song => {
+      const name = song[view];
+      if (UNNAMED.includes(name)) return;
+      const g = groups.get(name) || { name, songs: 0, plays: 0, favorites: 0, page: song.page };
+      const stat = byId.get(song.id);
+      g.songs += 1;
+      if (stat) { g.plays += stat.plays; g.favorites += stat.favorites; }
+      groups.set(name, g);
+    });
+    return Array.from(groups.values())
+      .filter(g => g.songs >= MIN_SONGS && g[order] > 0)
+      .sort((a, b) => b[order] / b.songs - a[order] / a.songs || b[order] - a[order])
+      .slice(0, 10);
+  }
+
+  function renderRanking(q) {
+    const average = n => bn(n.toFixed(2));
+    const found = ranking()
+      .map((g, i) => ({ ...g, rank: i + 1 }))
+      .filter(g => g.name.toLowerCase().includes(q));
+    rankEl.textContent = '';
+    found.forEach(g => {
+      const link = document.createElement('a');
+      link.href = view === 'album' && g.page ? g.page : `all-songs.html?query=${encodeURIComponent(g.name)}`;
+      [['rank-no', bn(g.rank)], ['rank-name', g.name],
+        ['song-stat', `গড় ♥ ${average(g.favorites / g.songs)} · ▶ ${average(g.plays / g.songs)} · ${bn(g.songs)}টি গান`]]
+        .forEach(([className, text]) => {
+          const part = document.createElement('span');
+          part.className = className;
+          part.textContent = text;
+          link.appendChild(part);
+        });
+      const li = document.createElement('li');
+      li.appendChild(link);
+      rankEl.appendChild(li);
+    });
+    if (!found.length) {
+      const li = document.createElement('li');
+      li.textContent = q ? 'কিছু পাওয়া যায়নি।' : 'এখনও যথেষ্ট তথ্য নেই।';
+      rankEl.appendChild(li);
+    }
+    $('count-line').textContent = `কমপক্ষে ${bn(MIN_SONGS)}টি গান আছে এমন সেরা ১০`;
+  }
+
   function render() {
     const q = $('search-input').value.trim().toLowerCase();
+    const songs = view === 'song';
+    listEl.style.display = songs ? '' : 'none';
+    if (rankEl) rankEl.style.display = songs ? 'none' : '';
+    $('search-input').placeholder = songs ? 'গান খুঁজুন...' : 'নাম খুঁজুন...';
+    if (!songs) {
+      pageRows([]);
+      renderRanking(q);
+      return;
+    }
     const ranked = mode === 'popular'
-      ? stats.filter(s => s[order] > 0).sort((a, b) => b[order] - a[order])
+      ? stats.filter(s => s[order] > 0).sort((a, b) => b[order] - a[order]).slice(0, 200)
       : stats;
     const filters = ['album', 'singer', 'group', 'genre', 'subgenre']
       .map(key => [key, $(key + 'Select') ? $(key + 'Select').value : ''])
@@ -94,7 +156,13 @@
       stats = result.data;
       const wanted = new Set(stats.map(s => s.song_id));
       const source = new DOMParser().parseFromString(page, 'text/html');
-      rows = Array.from(source.querySelectorAll('#song-list li[data-id]'))
+      const all = Array.from(source.querySelectorAll('#song-list li[data-id]'));
+      catalog = all.map(li => {
+        const page = li.querySelector('a.song-tag[href^="players/"]');
+        const { id, singer, group, album, genre } = li.dataset;
+        return { id, singer, group, album, genre, page: page && page.getAttribute('href') };
+      });
+      rows = all
         .filter(li => wanted.has(li.dataset.id))
         .map(li => document.importNode(li, true));
       rows.forEach(li => {
@@ -114,6 +182,17 @@
   }
 
   $('search-input').addEventListener('input', render);
+  if (document.querySelector('[data-view]')) {
+    rankEl = document.createElement('ol');
+    rankEl.className = 'song-list rank-list';
+    rankEl.style.display = 'none';
+    listEl.before(rankEl);
+  }
+  document.querySelectorAll('[data-view]').forEach(btn => btn.addEventListener('click', () => {
+    view = btn.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b === btn));
+    render();
+  }));
   ['albumSelect', 'singerSelect', 'groupSelect', 'genreSelect', 'subgenreSelect', 'dateFrom', 'dateTo']
     .forEach(id => $(id) && $(id).addEventListener('change', render));
   if ($('filter-toggle')) $('filter-toggle').addEventListener('click', () => {

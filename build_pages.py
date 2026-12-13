@@ -279,6 +279,13 @@ def build_account_html(rows):
 def build_chart_html(kind, title_word, accent_word, rows):
     tabs = '''
   <div class="chart-tabs">
+    <button type="button" data-view="song" class="on">গান</button>
+    <button type="button" data-view="singer">শিল্পী</button>
+    <button type="button" data-view="group">শিল্পীগোষ্ঠী</button>
+    <button type="button" data-view="album">অ্যালবাম</button>
+    <button type="button" data-view="genre">বিভাগ</button>
+  </div>
+  <div class="chart-tabs">
     <button type="button" data-order="favorites" class="on">সবচেয়ে প্রিয়</button>
     <button type="button" data-order="plays">সবচেয়ে বেশি শোনা</button>
   </div>''' if kind == "popular" else ""

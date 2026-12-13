@@ -180,7 +180,7 @@ language sql stable security definer set search_path = '' as $$
       union all select song_id, 0, play_count from public.recent_plays
       union all select song_id, 0, plays from public.anon_plays
     ) x group by song_id
-    order by sum(fav) desc, sum(plays) desc limit 200) t
+    order by sum(fav) desc, sum(plays) desc limit 5000) t
 $$;
 
 create or replace function public.recent_songs() returns jsonb
