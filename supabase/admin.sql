@@ -18,6 +18,29 @@ drop trigger if exists count_play on public.recent_plays;
 create trigger count_play before insert or update on public.recent_plays
   for each row execute function public.count_play();
 
+-- Plays by listeners who aren't signed in: one row per song and day, with
+-- nothing about who listened. To wipe them: truncate public.anon_plays;
+create table if not exists public.anon_plays (
+  song_id text not null,
+  day date not null,
+  plays integer not null default 1,
+  last_played timestamptz not null default now(),
+  primary key (song_id, day)
+);
+-- No grants and no policies: only the functions below can touch it.
+alter table public.anon_plays enable row level security;
+revoke all on public.anon_plays from anon, authenticated;
+
+-- Anyone can call this, so the counts can be inflated. It only accepts text
+-- shaped like a song id, which keeps arbitrary content out.
+create or replace function public.log_play(song text) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.anon_plays as p (song_id, day)
+  select song, (now() at time zone 'Asia/Dhaka')::date
+  where song ~ '^[0-9a-f]{10}$'
+  on conflict (song_id, day) do update set plays = p.plays + 1, last_played = now();
+$$;
+
 -- Admins. No grants and no policies: only the functions below can touch it.
 create table if not exists public.admins (
   email text primary key check (email = lower(email)),
@@ -155,6 +178,7 @@ language sql stable security definer set search_path = '' as $$
     from (
       select song_id, 1 as fav, 0 as plays from public.favorites
       union all select song_id, 0, play_count from public.recent_plays
+      union all select song_id, 0, plays from public.anon_plays
     ) x group by song_id
     order by sum(fav) desc, sum(plays) desc limit 200) t
 $$;
@@ -163,7 +187,10 @@ create or replace function public.recent_songs() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(t order by t.played_at desc), '[]') from (
     select song_id, max(played_at) as played_at
-    from public.recent_plays group by song_id
+    from (
+      select song_id, played_at from public.recent_plays
+      union all select song_id, last_played from public.anon_plays
+    ) x group by song_id
     order by max(played_at) desc limit 100) t
 $$;
 
@@ -179,4 +206,5 @@ grant execute on function
   public.admin_set(text, boolean, boolean, boolean)
   to authenticated;
 grant usage on schema public to anon;
+grant execute on function public.log_play(text) to anon;
 grant execute on function public.popular_songs(), public.recent_songs() to anon, authenticated;

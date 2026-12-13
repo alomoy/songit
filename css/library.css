@@ -202,3 +202,16 @@
 }
 #profile button { cursor: pointer; }
 #profile-message { min-height: 1.2em; margin: 0; font-size: 0.82rem; }
+
+/* Long lists show their first rows only (js/paging.js). The second rule keeps
+   the browser from laying out the rest before the page's script has run. */
+.song-list li.beyond,
+.song-list-wrap.js-reveal:not(.ready) li[data-id]:nth-of-type(n+51) { display: none; }
+
+/* Date range in the filter panel, styled like the dropdowns beside it. */
+.filter-panel .date-filter[hidden] { display: none; }
+.filter-panel input[type="date"] {
+  width: 100%; box-sizing: border-box; color-scheme: dark; cursor: pointer;
+  padding: 7px 10px; border-radius: 10px; border: 1px solid var(--panel-border);
+  background: var(--bg-2, #0b1224); color: var(--text); font: inherit; font-size: 0.88rem;
+}

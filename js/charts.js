@@ -29,12 +29,22 @@
     const ranked = mode === 'popular'
       ? stats.filter(s => s[order] > 0).sort((a, b) => b[order] - a[order])
       : stats;
+    const filters = ['album', 'singer', 'group', 'genre', 'subgenre']
+      .map(key => [key, $(key + 'Select') ? $(key + 'Select').value : ''])
+      .filter(([, value]) => value);
+    const from = $('dateFrom') ? $('dateFrom').value : '';
+    const to = $('dateTo') ? $('dateTo').value : '';
     const byId = new Map(rows.map(li => [li.dataset.id, li]));
     rows.forEach(li => { li.style.display = 'none'; });
     visible = [];
     ranked.forEach(stat => {
       const li = byId.get(stat.song_id);
       if (!li || (q && !li.dataset.search.includes(q))) return;
+      if (!filters.every(([key, value]) => li.dataset[key] === value)) return;
+      if (from || to) {
+        const day = new Date(stat.played_at).toLocaleDateString('en-CA'); // YYYY-MM-DD
+        if ((from && day < from) || (to && day > to)) return;
+      }
       let tag = li.querySelector('.song-stat');
       if (!tag) {
         tag = document.createElement('span');
@@ -48,8 +58,8 @@
     });
     $('count-line').textContent = `${bn(visible.length)}টি গান`;
     emptyRow.style.display = visible.length ? 'none' : '';
-    emptyRow.textContent = q ? 'কোনো গান পাওয়া যায়নি।' : 'এখনও কোনো তথ্য নেই।';
-    markWrappedRows();
+    emptyRow.textContent = q || filters.length || from || to ? 'কোনো গান পাওয়া যায়নি।' : 'এখনও কোনো তথ্য নেই।';
+    pageRows(visible, JSON.stringify([order, q, filters, from, to]));
   }
 
   function play(li) {
@@ -104,6 +114,13 @@
   }
 
   $('search-input').addEventListener('input', render);
+  ['albumSelect', 'singerSelect', 'groupSelect', 'genreSelect', 'subgenreSelect', 'dateFrom', 'dateTo']
+    .forEach(id => $(id) && $(id).addEventListener('change', render));
+  if ($('filter-toggle')) $('filter-toggle').addEventListener('click', () => {
+    const open = $('filter-panel').classList.toggle('open');
+    $('filter-toggle').classList.toggle('open', open);
+    $('filter-toggle').setAttribute('aria-expanded', String(open));
+  });
   document.querySelectorAll('[data-order]').forEach(btn => btn.addEventListener('click', () => {
     order = btn.dataset.order;
     document.querySelectorAll('[data-order]').forEach(b => b.classList.toggle('on', b === btn));
@@ -119,11 +136,15 @@ function syncPlayIcon() {
 }
 
 function markWrappedRows() {
-  document.querySelectorAll('#song-list .song-info').forEach(info => {
-    const children = Array.from(info.children);
-    const wraps = children.some(el => el.offsetTop > children[0].offsetTop + 4);
-    info.classList.toggle('wrapped', wraps);
-  });
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
+        const children = Array.from(info.children);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
+    });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 function toggleMenu() {

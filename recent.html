@@ -777,6 +777,7 @@
   </a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/paging.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/library.js"></script>
 
@@ -784,9 +785,44 @@
   <h1 class="tagline">সাম্প্রতিক <span class="accent">শোনা</span></h1>
   <div class="search-row">
     <i class="fa fa-search"></i>
-    <input type="text" id="search-input" placeholder="গান খুঁজুন..." autocomplete="off">
+    <input type="text" id="search-input" placeholder="গান, শিল্পী বা অ্যালবামের নাম লিখুন..." autocomplete="off">
   </div>
   <div class="count-line" id="count-line"></div>
+
+  <button type="button" class="filter-toggle" id="filter-toggle" aria-expanded="false">
+    <i class="fa fa-sliders-h"></i> ফিল্টার
+  </button>
+
+  <div class="filter-panel" id="filter-panel">
+    <div>
+      <label for="albumSelect">অ্যালবাম</label>
+      <select id="albumSelect"><option value="">সকল</option><option value="অনির্দিষ্ট">অনির্দিষ্ট</option><option value="অনুপ্রাণন">অনুপ্রাণন</option><option value="আঁখি জলে ভাসি">আঁখি জলে ভাসি</option><option value="আঞ্চলিক গান">আঞ্চলিক গান</option><option value="আপন ঘর">আপন ঘর</option><option value="আবু তৈয়ব মেজবাহ -১">আবু তৈয়ব মেজবাহ -১</option><option value="আবুল কাশেম-গুচ্ছ ১">আবুল কাশেম-গুচ্ছ ১</option><option value="আমার প্রিয় মা">আমার প্রিয় মা</option><option value="আলোর প্রভা">আলোর প্রভা</option><option value="আলোর মশাল">আলোর মশাল</option><option value="আল্লাহকে সত্যি ভালবাসে যে">আল্লাহকে সত্যি ভালবাসে যে</option><option value="ঈদের গান">ঈদের গান</option><option value="ঈমানের পথে">ঈমানের পথে</option><option value="উত্তরণ">উত্তরণ</option><option value="একটু আলোর পরশ দাও">একটু আলোর পরশ দাও</option><option value="ওবায়দুল্লাহ তারেক বাছাইকৃত – ০১">ওবায়দুল্লাহ তারেক বাছাইকৃত – ০১</option><option value="কাবার পথিক">কাবার পথিক</option><option value="কামিনী ফুটেছে বনে">কামিনী ফুটেছে বনে</option><option value="কিসের ব্যথা বাজে">কিসের ব্যথা বাজে</option><option value="কে এলো মদীনায়">কে এলো মদীনায়</option><option value="গানের পাখি">গানের পাখি</option><option value="চির অম্লান">চির অম্লান</option><option value="চোখ মেলেছি">চোখ মেলেছি</option><option value="জযবা">জযবা</option><option value="জাইমা নূর বাছাইকৃত – ০১">জাইমা নূর বাছাইকৃত – ০১</option><option value="জাইমা নূর বাছাইকৃত – ০২">জাইমা নূর বাছাইকৃত – ০২</option><option value="জাইমা নূর বাছাইকৃত – ০৩">জাইমা নূর বাছাইকৃত – ০৩</option><option value="জান্নাতের নিশান">জান্নাতের নিশান</option><option value="জিহাদী গান গুচ্ছ">জিহাদী গান গুচ্ছ</option><option value="জীবন নামের ছোট্ট ঘুড়ি">জীবন নামের ছোট্ট ঘুড়ি</option><option value="জীবন পাখি যায় উড়ে">জীবন পাখি যায় উড়ে</option><option value="তারিক মুনাওয়ার-০১">তারিক মুনাওয়ার-০১</option><option value="তারিক মুনাওয়ার-০৩">তারিক মুনাওয়ার-০৩</option><option value="তোমাকেই শুধু মনে হয়">তোমাকেই শুধু মনে হয়</option><option value="তোমারই জন্য মন কাঁদে">তোমারই জন্য মন কাঁদে</option><option value="দিশা">দিশা</option><option value="নজরানা">নজরানা</option><option value="নতুন কিছু কর">নতুন কিছু কর</option><option value="নাতে রাসুল (সা)">নাতে রাসুল (সা)</option><option value="নিয়ম মতো চলে‌‌‌‌‌‌‌‌‌া">নিয়ম মতো চলে‌‌‌‌‌‌‌‌‌া</option><option value="পাহাড়ী ঝরণা">পাহাড়ী ঝরণা</option><option value="প্যারোডি গান">প্যারোডি গান</option><option value="প্রতিতী - ০২">প্রতিতী - ০২</option><option value="প্রতীতি - ০১">প্রতীতি - ০১</option><option value="প্রথম ফোটা ফুল">প্রথম ফোটা ফুল</option><option value="প্রভু তোমার মহিমা">প্রভু তোমার মহিমা</option><option value="প্রাণ খুঁজে পাই">প্রাণ খুঁজে পাই</option><option value="ফুলকুঁড়িদের গান -২">ফুলকুঁড়িদের গান -২</option><option value="বন্ধন">বন্ধন</option><option value="বর্ণমালার গান">বর্ণমালার গান</option><option value="বলো রাজা কে তোমার">বলো রাজা কে তোমার</option><option value="বহতা নদী">বহতা নদী</option><option value="বাছাইকৃত বিপ্লবী গান">বাছাইকৃত বিপ্লবী গান</option><option value="বাছাইকৃত-১">বাছাইকৃত-১</option><option value="বাজে দুঃখের বীন">বাজে দুঃখের বীন</option><option value="বিকেলের সৈকতে">বিকেলের সৈকতে</option><option value="বুলবুলিদের গান">বুলবুলিদের গান</option><option value="মন মহাজন">মন মহাজন</option><option value="মনন">মনন</option><option value="মল্লিক গুচ্ছ - ০১">মল্লিক গুচ্ছ - ০১</option><option value="মশিউর বাছাইকৃত – ০১">মশিউর বাছাইকৃত – ০১</option><option value="মাহে রমজানের গান">মাহে রমজানের গান</option><option value="মুসলিম আজ ওঠো">মুসলিম আজ ওঠো</option><option value="মেঘমুক্ত আকাশ">মেঘমুক্ত আকাশ</option><option value="রূপের নদী (সাইমুম-৪১)">রূপের নদী (সাইমুম-৪১)</option><option value="রোকনুজ্জামান বাছাইকৃত – ০১">রোকনুজ্জামান বাছাইকৃত – ০১</option><option value="রোদেলা দুপুর">রোদেলা দুপুর</option><option value="শহীদি গান">শহীদি গান</option><option value="শিল্পীর তুলি">শিল্পীর তুলি</option><option value="সন্দীপন.">সন্দীপন.</option><option value="সবুজ দিগন্তের গান">সবুজ দিগন্তের গান</option><option value="সাইমুম – ৫">সাইমুম – ৫</option><option value="সুরমা পাড়ের গান">সুরমা পাড়ের গান</option><option value="সুরের লহরী">সুরের লহরী</option><option value="সোনার নোলক">সোনার নোলক</option><option value="স্পন্দন">স্পন্দন</option><option value="স্বপ্ন ঘুড়ি">স্বপ্ন ঘুড়ি</option><option value="স্বপ্নের খেলা ঘর">স্বপ্নের খেলা ঘর</option><option value="স্বপ্নের মুকুরে">স্বপ্নের মুকুরে</option><option value="স্বপ্নের রংধনু">স্বপ্নের রংধনু</option><option value="হামদ">হামদ</option><option value="হিজল বনের পাখি">হিজল বনের পাখি</option><option value="হৃদয়পুরের গীতি">হৃদয়পুরের গীতি</option><option value="হেরার পথে">হেরার পথে</option></select>
+    </div>
+    <div>
+      <label for="singerSelect">শিল্পী</label>
+      <select id="singerSelect"><option value="">সকল</option><option value="Ahmed Bukhatir">Ahmed Bukhatir</option><option value="Zain Bikha">Zain Bikha</option><option value="আবু তৈয়ব মেজবাহ">আবু তৈয়ব মেজবাহ</option><option value="আবু মুস্তাফিজ">আবু মুস্তাফিজ</option><option value="আবুল কাশেম">আবুল কাশেম</option><option value="আবুল হোসাইন মাহমুদ">আবুল হোসাইন মাহমুদ</option><option value="আব্দুশ শাকুর তুহিন">আব্দুশ শাকুর তুহিন</option><option value="আব্দুস সাল‌‌‌াম">আব্দুস সাল‌‌‌াম</option><option value="আমিনুল ইসলাম">আমিনুল ইসলাম</option><option value="আমিরুল মোমেনিন মানিক">আমিরুল মোমেনিন মানিক</option><option value="আল আমিন সায়েম">আল আমিন সায়েম</option><option value="ওবায়দুল্লাহ তারেক">ওবায়দুল্লাহ তারেক</option><option value="ওস্তাদ ফজলুল হক">ওস্তাদ ফজলুল হক</option><option value="কামারুজ্জামান">কামারুজ্জামান</option><option value="কোরাস">কোরাস</option><option value="কোরাস">কোরাস</option><option value="জাইমা নূর">জাইমা নূর</option><option value="জান্নাতুল ফেরদাউস">জান্নাতুল ফেরদাউস</option><option value="জাফর সাদেক">জাফর সাদেক</option><option value="তফাজ্জল হোসাইন খান">তফাজ্জল হোসাইন খান</option><option value="তারিক মুনাওয়ার">তারিক মুনাওয়ার</option><option value="দিদারুল ইসলাম">দিদারুল ইসলাম</option><option value="নওশাদ মাহফুজ">নওশাদ মাহফুজ</option><option value="ফজলুল হক শামিল">ফজলুল হক শামিল</option><option value="মতিউর রহমান মল্লিক">মতিউর রহমান মল্লিক</option><option value="মশিউর রহমান">মশিউর রহমান</option><option value="মাসুদ রানা">মাসুদ রানা</option><option value="মাহফুজ বিল্লাহ শাহী">মাহফুজ বিল্লাহ শাহী</option><option value="মুনায়েম বিল্লাহ">মুনায়েম বিল্লাহ</option><option value="রবিউল ইসলাম ফয়সল">রবিউল ইসলাম ফয়সল</option><option value="রোকনুজ্জামান">রোকনুজ্জামান</option><option value="লিটন হাফিজ">লিটন হাফিজ</option><option value="শফিক আদনান">শফিক আদনান</option><option value="শরীফুল ইসলাম">শরীফুল ইসলাম</option><option value="শাহাবুদ্দীন">শাহাবুদ্দীন</option><option value="সাইফুল্লাহ মানছুর">সাইফুল্লাহ মানছুর</option><option value="সিয়াম">সিয়াম</option><option value="হাসনা হেনা আফরীন">হাসনা হেনা আফরীন</option></select>
+    </div>
+    <div>
+      <label for="groupSelect">শিল্পীগোষ্ঠী</label>
+      <select id="groupSelect"><option value="">সকল</option><option value="অনুপম শিল্পীগোষ্ঠী">অনুপম শিল্পীগোষ্ঠী</option><option value="কাফেলা শিল্পীগোষ্ঠী">কাফেলা শিল্পীগোষ্ঠী</option><option value="জাগরণ শিল্পী গোষ্ঠী">জাগরণ শিল্পী গোষ্ঠী</option><option value="টর্নেডো শিল্পীগোষ্ঠী">টর্নেডো শিল্পীগোষ্ঠী</option><option value="টাইফুন শিল্পীগোষ্ঠী">টাইফুন শিল্পীগোষ্ঠী</option><option value="দিশারী শিল্পীগোষ্ঠী">দিশারী শিল্পীগোষ্ঠী</option><option value="প্রত্যাশা সাংস্কৃতিক সংসদ">প্রত্যাশা সাংস্কৃতিক সংসদ</option><option value="প্রত্যয় শিল্পীগোষ্ঠী">প্রত্যয় শিল্পীগোষ্ঠী</option><option value="প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ">প্রবাহ সাহিত্য সাংস্কৃতিক সংসদ</option><option value="বিকল্প সাহিত্য সাংস্কৃতিক সংসদ">বিকল্প সাহিত্য সাংস্কৃতিক সংসদ</option><option value="সন্দীপন শিল্পীগোষ্ঠী">সন্দীপন শিল্পীগোষ্ঠী</option><option value="সাইমুম ও পাঞ্জেরি শিল্পীগোষ্ঠী">সাইমুম ও পাঞ্জেরি শিল্পীগোষ্ঠী</option><option value="সাইমুম শিল্পীগোষ্ঠী">সাইমুম শিল্পীগোষ্ঠী</option><option value="সৃজন সাহিত্য সাংস্কৃতিক সংসদ">সৃজন সাহিত্য সাংস্কৃতিক সংসদ</option></select>
+    </div>
+    <div>
+      <label for="genreSelect">বিভাগ</label>
+      <select id="genreSelect"><option value="">সকল</option><option value="অনির্দিষ্ট">অনির্দিষ্ট</option><option value="আঞ্চলিক গান">আঞ্চলিক গান</option><option value="আদর্শ">আদর্শ</option><option value="কুরআন">কুরআন</option><option value="জিহাদ">জিহাদ</option><option value="জীববনমুখী">জীববনমুখী</option><option value="দেশাত্মবোধক">দেশাত্মবোধক</option><option value="দেশাত্মবোধক">দেশাত্মবোধক</option><option value="নাতে রাসুল">নাতে রাসুল</option><option value="প্যারোডি গান">প্যারোডি গান</option><option value="বাবা">বাবা</option><option value="বিপ্লবী">বিপ্লবী</option><option value="ভাষার গান">ভাষার গান</option><option value="মা">মা</option><option value="রমজানের গান">রমজানের গান</option><option value="শহীদি গান">শহীদি গান</option><option value="হামদ">হামদ</option></select>
+    </div>
+    <div>
+      <label for="subgenreSelect">উপ-বিভাগ</label>
+      <select id="subgenreSelect"><option value="">সকল</option><option value="অনির্দিষ্ট">অনির্দিষ্ট</option><option value="আখিরাত">আখিরাত</option><option value="আধ্যাত্মিক">আধ্যাত্মিক</option><option value="ঈমান">ঈমান</option><option value="জিহাদ">জিহাদ</option><option value="তাওবা">তাওবা</option><option value="দোয়া">দোয়া</option><option value="নদী">নদী</option><option value="মাঝি">মাঝি</option><option value="মালেক ভাই">মালেক ভাই</option><option value="রমজান">রমজান</option></select>
+    </div>
+      <div class="date-filter">
+      <label for="dateFrom">তারিখ থেকে</label>
+      <input type="date" id="dateFrom">
+    </div>
+    <div class="date-filter">
+      <label for="dateTo">তারিখ পর্যন্ত</label>
+      <input type="date" id="dateTo">
+    </div>
+  </div>
 </div>
 
 <div class="list-loading" id="list-loading"><i class="fa fa-spinner fa-spin"></i></div>

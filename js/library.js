@@ -205,13 +205,35 @@
     if (typeof markWrappedRows === 'function') markWrappedRows();
   }
 
+  // Signed-out listeners: count a song once a day in this browser. Nothing
+  // about the listener is sent (supabase/admin.sql).
+  const counting = new Set();
+  async function countAnonymousPlay(id) {
+    const day = new Date().toLocaleDateString('en-CA');
+    const read = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('songit-counted'));
+        return saved && saved.day === day ? saved.ids : [];
+      } catch (e) { return []; }
+    };
+    if (counting.has(id) || read().includes(id)) return;
+    counting.add(id);
+    const { error } = await sb.rpc('log_play', { song: id });
+    counting.delete(id);
+    if (error) return console.error(error.message); // e.g. admin.sql not run yet
+    try {
+      localStorage.setItem('songit-counted', JSON.stringify({ day, ids: [...read(), id] }));
+    } catch (e) { /* storage blocked: the play still counted */ }
+  }
+
   // Media events don't bubble, so listen in the capture phase; this catches
   // the <audio> element players/main.js creates later.
   document.addEventListener('loadstart', paintPlayer, true); // track changed
   document.addEventListener('playing', () => {
-    if (!sbUser) return;
     const track = currentTrack();
-    if (!track || !track.id || track.id === lastLogged) return;
+    if (!track || !track.id) return;
+    if (!sbUser) return countAnonymousPlay(track.id);
+    if (track.id === lastLogged) return;
     lastLogged = track.id;
     sb.from('recent_plays')
       .upsert({ user_id: sbUser.id, song_id: track.id, played_at: new Date().toISOString() })

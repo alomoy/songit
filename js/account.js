@@ -8,6 +8,7 @@
   const byId = new Map(rows.map(li => [li.dataset.id, li]));
   let tab = 'recent';
   let recentIds = [];
+  let playedOn = new Map(); // song id -> local date, YYYY-MM-DD
   let visible = [];
   let playerLoaded = false;
 
@@ -53,10 +54,15 @@
     const filters = ['album', 'singer', 'group', 'genre', 'subgenre']
       .map(key => [key, $(key + 'Select').value])
       .filter(([, value]) => value);
+    document.querySelectorAll('.date-filter').forEach(el => { el.hidden = tab !== 'recent'; });
+    const from = tab === 'recent' ? $('dateFrom').value : '';
+    const to = tab === 'recent' ? $('dateTo').value : '';
     const inTab = idsForTab().map(id => byId.get(id)).filter(Boolean);
     visible = inTab.filter(li =>
       filters.every(([key, value]) => li.dataset[key] === value) &&
-      (!q || li.dataset.search.includes(q)));
+      (!q || li.dataset.search.includes(q)) &&
+      (!from || playedOn.get(li.dataset.id) >= from) &&
+      (!to || playedOn.get(li.dataset.id) <= to));
 
     rows.forEach(li => { li.style.display = 'none'; });
     visible.forEach(li => {
@@ -71,11 +77,8 @@
       favorites: 'গানের ♥ চিহ্নে চাপ দিয়ে প্রিয় তালিকায় রাখুন।',
       playlists: currentPlaylist() ? 'এই প্লেলিস্টে কোনো গান নেই।' : 'গানের + চিহ্নে চাপ দিয়ে প্লেলিস্ট তৈরি করুন।',
     }[tab] || '';
-    markRows();
-  }
-
-  function markRows() {
-    if (typeof markWrappedRows === 'function') markWrappedRows();
+    const playlist = tab === 'playlists' ? $('playlistSelect').value : '';
+    pageRows(visible, JSON.stringify([tab, playlist, q, filters, from, to]));
   }
 
   function play(li) {
@@ -109,15 +112,16 @@
     recentIds = [];
     if (window.sbUser) {
       const data = await library.run(sb.from('recent_plays')
-        .select('song_id').order('played_at', { ascending: false }).limit(100));
+        .select('song_id,played_at').order('played_at', { ascending: false }).limit(100));
       recentIds = (data || []).map(r => r.song_id);
+      playedOn = new Map((data || []).map(r => [r.song_id, new Date(r.played_at).toLocaleDateString('en-CA')]));
     }
     render();
   }
 
   rows.forEach(li => li.addEventListener('click', () => play(li)));
   $('search-input').addEventListener('input', render);
-  ['albumSelect', 'singerSelect', 'groupSelect', 'genreSelect', 'subgenreSelect', 'playlistSelect']
+  ['albumSelect', 'singerSelect', 'groupSelect', 'genreSelect', 'subgenreSelect', 'playlistSelect', 'dateFrom', 'dateTo']
     .forEach(id => $(id).addEventListener('change', render));
 
   $('filter-toggle').addEventListener('click', () => {
@@ -171,11 +175,15 @@ function syncPlayIcon() {
 }
 
 function markWrappedRows() {
-  document.querySelectorAll('#song-list .song-info').forEach(info => {
-    const children = Array.from(info.children);
-    const wraps = children.some(el => el.offsetTop > children[0].offsetTop + 4);
-    info.classList.toggle('wrapped', wraps);
-  });
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
+        const children = Array.from(info.children);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
+    });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 function toggleMenu() {

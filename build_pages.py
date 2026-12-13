@@ -185,6 +185,7 @@ def render_nav(active_href, prefix=""):
   </a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{prefix}js/paging.js"></script>
 <script src="{prefix}js/auth.js"></script>
 <script src="{prefix}js/library.js"></script>'''
 
@@ -197,9 +198,28 @@ def render_nav(active_href, prefix=""):
 # feedback form. Same template as all-songs.html with every song baked in;
 # js/account.js shows the user's subset.
 
-def build_account_html(rows):
+def list_controls_html(date_hidden=False):
+    """all-songs.html's search box and filter panel, plus a date range."""
     hero = _ALL_SONGS_HERO_BLOCK
     controls = hero[hero.index('<div class="search-row">'):hero.rindex("</div>")]
+    hidden = " hidden" if date_hidden else ""
+    dates = "".join(
+        f'    <div class="date-filter"{hidden}>\n      <label for="{key}">{label}</label>\n'
+        f'      <input type="date" id="{key}">\n    </div>\n'
+        for key, label in (("dateFrom", "তারিখ থেকে"), ("dateTo", "তারিখ পর্যন্ত")))
+    end = controls.rindex("</div>")
+    return controls[:end] + dates + "  " + controls[end:]
+
+
+def fill_filter_options(html, songs):
+    for key in ("album", "singer", "group", "genre", "subgenre"):
+        options = dropdown_options_html(s.get(key) for s in songs)
+        html = html.replace("{{%s_OPTIONS}}" % key.upper(), options)
+    return html
+
+
+def build_account_html(rows):
+    controls = list_controls_html(date_hidden=False)
     account_hero = f'''<div class="search-hero">
   <h1 class="tagline">আমার <span class="accent">পাতা</span></h1>
   <div id="signin-box">
@@ -250,31 +270,32 @@ def build_account_html(rows):
         .replace("{{SONG_ITEMS}}", items_html)
         .replace("{{TOTAL_COUNT_LINE}}", "")
     )
-    for key in ("album", "singer", "group", "genre", "subgenre"):
-        options = dropdown_options_html(s.get(key) for s in songs)
-        html = html.replace("{{%s_OPTIONS}}" % key.upper(), options)
-    return html
+    return fill_filter_options(html, songs)
 
 
 # popular.html / recent.html: songs ranked across all users. Same template as
 # all-songs.html (for the player), with no baked rows; js/charts.js fills them.
 
-def build_chart_html(kind, title_word, accent_word):
+def build_chart_html(kind, title_word, accent_word, rows):
     tabs = '''
   <div class="chart-tabs">
     <button type="button" data-order="favorites" class="on">সবচেয়ে প্রিয়</button>
     <button type="button" data-order="plays">সবচেয়ে বেশি শোনা</button>
   </div>''' if kind == "popular" else ""
-    hero = f'''<div class="search-hero" data-chart="{kind}">
-  <h1 class="tagline">{title_word} <span class="accent">{accent_word}</span></h1>{tabs}
-  <div class="search-row">
+    if kind == "recent":
+        controls = list_controls_html().replace("{{TOTAL_COUNT_LINE}}", "")
+    else:
+        controls = '''<div class="search-row">
     <i class="fa fa-search"></i>
     <input type="text" id="search-input" placeholder="গান খুঁজুন..." autocomplete="off">
   </div>
   <div class="count-line" id="count-line"></div>
-</div>'''
+'''
+    hero = f'''<div class="search-hero" data-chart="{kind}">
+  <h1 class="tagline">{title_word} <span class="accent">{accent_word}</span></h1>{tabs}
+  {controls}</div>'''
     title = f"{title_word} {accent_word}"
-    return (
+    html = (
         ALL_SONGS_TEMPLATE
         .replace(_ALL_SONGS_HERO_BLOCK, hero)
         .replace(_ALL_SONGS_SCRIPT_BLOCK, '    <script src="js/charts.js"></script>')
@@ -285,6 +306,7 @@ def build_chart_html(kind, title_word, accent_word):
         .replace("{{BREADCRUMB_NAME}}", title)
         .replace("{{SONG_ITEMS}}", "")
     )
+    return fill_filter_options(html, load_all_songs(rows))
 
 
 def build_admin_html():
@@ -836,6 +858,7 @@ function applyFilters() {
     currentList = visible;
     updateCount(visible.length);
     noMatchRow.style.display = visible.length === 0 ? '' : 'none';
+    pageRows(visible);
 }
 
 // Mirrors the currently-active row's .song-play icon to the shared
@@ -854,16 +877,15 @@ function syncPlayIcon() {
 // two lines, so the CSS arc connecting the first pill of each line only
 // shows up where there's a second line to connect to.
 function markWrappedRows() {
-    document.querySelectorAll('#song-list .song-info').forEach(info => {
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
         const children = Array.from(info.children);
-        if (children.length < 2) {
-            info.classList.remove('wrapped');
-            return;
-        }
-        const firstTop = children[0].offsetTop;
-        const wraps = children.some(el => el.offsetTop > firstTop + 4);
-        info.classList.toggle('wrapped', wraps);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
     });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 let markWrappedResizeTimer = null;
@@ -952,6 +974,7 @@ if (initialQuery) {
     const shuffled = [...allItems].sort(() => Math.random() - 0.5);
     shuffled.forEach(li => listEl.insertBefore(li, noMatchRow));
     currentList = shuffled;
+    pageRows(shuffled);
     updateCount(totalCount);
     loadPlayer(shuffled, 0, false);
 }
@@ -1005,6 +1028,7 @@ function applyFilters() {
     currentList = visible;
     updateCount(visible.length);
     noMatchRow.style.display = visible.length === 0 ? '' : 'none';
+    pageRows(visible);
 }
 
 function syncPlayIcon() {
@@ -1017,16 +1041,15 @@ function syncPlayIcon() {
 }
 
 function markWrappedRows() {
-    document.querySelectorAll('#song-list .song-info').forEach(info => {
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
         const children = Array.from(info.children);
-        if (children.length < 2) {
-            info.classList.remove('wrapped');
-            return;
-        }
-        const firstTop = children[0].offsetTop;
-        const wraps = children.some(el => el.offsetTop > firstTop + 4);
-        info.classList.toggle('wrapped', wraps);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
     });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 let markWrappedResizeTimer = null;
@@ -1098,6 +1121,7 @@ if (initialQuery) {
     const shuffled = [...allItems].sort(() => Math.random() - 0.5);
     shuffled.forEach(li => listEl.insertBefore(li, noMatchRow));
     currentList = shuffled;
+    pageRows(shuffled);
     updateCount(totalCount);
     loadPlayer(shuffled, 0, false);
 }
@@ -1182,16 +1206,15 @@ function syncPlayIcon() {
 // two lines, so the CSS arc connecting the first pill of each line only
 // shows up where there's a second line to connect to.
 function markWrappedRows() {
-    document.querySelectorAll('#song-list .song-info').forEach(info => {
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
         const children = Array.from(info.children);
-        if (children.length < 2) {
-            info.classList.remove('wrapped');
-            return;
-        }
-        const firstTop = children[0].offsetTop;
-        const wraps = children.some(el => el.offsetTop > firstTop + 4);
-        info.classList.toggle('wrapped', wraps);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
     });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 let markWrappedResizeTimer = null;
@@ -3416,6 +3439,7 @@ function applyFilters() {
     currentList = visible;
     updateCount(visible.length);
     noMatchRow.style.display = visible.length === 0 ? '' : 'none';
+    pageRows(visible);
 }
 
 // Mirrors the currently-active row's .song-play icon to the shared
@@ -3434,16 +3458,15 @@ function syncPlayIcon() {
 // two lines, so the CSS arc connecting the first pill of each line only
 // shows up where there's a second line to connect to.
 function markWrappedRows() {
-    document.querySelectorAll('#song-list .song-info').forEach(info => {
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
         const children = Array.from(info.children);
-        if (children.length < 2) {
-            info.classList.remove('wrapped');
-            return;
-        }
-        const firstTop = children[0].offsetTop;
-        const wraps = children.some(el => el.offsetTop > firstTop + 4);
-        info.classList.toggle('wrapped', wraps);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
     });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 let markWrappedResizeTimer = null;
@@ -3532,6 +3555,7 @@ if (initialQuery) {
     const shuffled = [...allItems].sort(() => Math.random() - 0.5);
     shuffled.forEach(li => listEl.insertBefore(li, noMatchRow));
     currentList = shuffled;
+    pageRows(shuffled);
     updateCount(totalCount);
     loadPlayer(shuffled, 0, false);
 }
@@ -3639,8 +3663,8 @@ def main():
     print("Wrote account.html")
 
     for name, page in (
-        ("popular.html", build_chart_html("popular", "জনপ্রিয়", "গান")),
-        ("recent.html", build_chart_html("recent", "সাম্প্রতিক", "শোনা")),
+        ("popular.html", build_chart_html("popular", "জনপ্রিয়", "গান", rows)),
+        ("recent.html", build_chart_html("recent", "সাম্প্রতিক", "শোনা", rows)),
         ("admin.html", build_admin_html()),
     ):
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:

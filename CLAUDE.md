@@ -92,6 +92,10 @@ only as historical reference.
 - `supabase/admin.sql` (run after it): admins, permissions and the functions behind
   `admin.html` (`js/admin.js`) and the public `popular.html`/`recent.html`
   (`js/charts.js`). Permissions are enforced in those functions, not in the browser.
+  It also counts plays by signed-out listeners (`anon_plays`, per song and day),
+  which the two charts include.
+- `js/paging.js`: song lists lay out 50 rows and add more on scroll; a page that
+  filters or reorders its list must pass the result to `pageRows()`.
 - `supabase/profiles.sql` (run after those): each user's chosen display name,
   edited on `account.html` by `js/profile.js`.
 

@@ -777,6 +777,7 @@
   </a>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/paging.js"></script>
 <script src="../js/auth.js"></script>
 <script src="../js/library.js"></script>
 
@@ -885,6 +886,7 @@ function applyFilters() {
     currentList = visible;
     updateCount(visible.length);
     noMatchRow.style.display = visible.length === 0 ? '' : 'none';
+    pageRows(visible);
 }
 
 function syncPlayIcon() {
@@ -897,16 +899,15 @@ function syncPlayIcon() {
 }
 
 function markWrappedRows() {
-    document.querySelectorAll('#song-list .song-info').forEach(info => {
+    // Measure every row before changing any: alternating the two makes the
+    // browser lay the whole list out again for each row.
+    const infos = Array.from(document.querySelectorAll('#song-list .song-info'));
+    const wrapped = infos.map(info => {
         const children = Array.from(info.children);
-        if (children.length < 2) {
-            info.classList.remove('wrapped');
-            return;
-        }
-        const firstTop = children[0].offsetTop;
-        const wraps = children.some(el => el.offsetTop > firstTop + 4);
-        info.classList.toggle('wrapped', wraps);
+        return children.some(el => el.offsetHeight &&
+            el.offsetTop >= children[0].offsetTop + children[0].offsetHeight);
     });
+    infos.forEach((info, i) => info.classList.toggle('wrapped', wrapped[i]));
 }
 
 let markWrappedResizeTimer = null;
@@ -978,6 +979,7 @@ if (initialQuery) {
     const shuffled = [...allItems].sort(() => Math.random() - 0.5);
     shuffled.forEach(li => listEl.insertBefore(li, noMatchRow));
     currentList = shuffled;
+    pageRows(shuffled);
     updateCount(totalCount);
     loadPlayer(shuffled, 0, false);
 }
