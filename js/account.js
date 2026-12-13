@@ -9,6 +9,7 @@
   let tab = 'recent';
   let recentIds = [];
   let playedOn = new Map(); // song id -> local date, YYYY-MM-DD
+  let playCounts = new Map(); // song id -> times this user played it
   let visible = [];
   let playerLoaded = false;
 
@@ -24,7 +25,8 @@
 
   function idsForTab() {
     if (!window.library || !window.sbUser) return [];
-    if (tab === 'recent') return recentIds;
+    if (tab === 'recent') return recentIds.slice(0, 100);
+    if (tab === 'top') return [...recentIds].sort((x, y) => playCounts.get(y) - playCounts.get(x));
     if (tab === 'favorites') return Array.from(library.favorites);
     const list = currentPlaylist();
     return list ? list.songs : [];
@@ -38,6 +40,18 @@
       select.add(new Option(`${p.name} (${bn(p.songs.length)})`, p.id));
     });
     if (Array.from(select.options).some(o => o.value === chosen)) select.value = chosen;
+  }
+
+  function showPlayCount(li) {
+    const count = playCounts.get(li.dataset.id);
+    let tag = li.querySelector('.song-stat');
+    if (!count) return tag && tag.remove();
+    if (!tag) {
+      tag = document.createElement('span');
+      tag.className = 'song-stat';
+      li.querySelector('.song-info').appendChild(tag);
+    }
+    tag.textContent = `▶ ${bn(count)} বার`;
   }
 
   function render() {
@@ -66,6 +80,7 @@
 
     rows.forEach(li => { li.style.display = 'none'; });
     visible.forEach(li => {
+      showPlayCount(li);
       li.style.display = '';
       listEl.insertBefore(li, emptyRow);
     });
@@ -74,6 +89,7 @@
     emptyRow.style.display = visible.length ? 'none' : '';
     emptyRow.textContent = inTab.length ? 'কোনো গান পাওয়া যায়নি।' : {
       recent: 'এখনও কোনো গান শোনা হয়নি।',
+      top: 'এখনও কোনো গান শোনা হয়নি।',
       favorites: 'গানের ♥ চিহ্নে চাপ দিয়ে প্রিয় তালিকায় রাখুন।',
       playlists: currentPlaylist() ? 'এই প্লেলিস্টে কোনো গান নেই।' : 'গানের + চিহ্নে চাপ দিয়ে প্লেলিস্ট তৈরি করুন।',
     }[tab] || '';
@@ -110,10 +126,12 @@
 
   async function loadRecent() {
     recentIds = [];
+    playCounts = new Map();
     if (window.sbUser) {
       const data = await library.run(sb.from('recent_plays')
-        .select('song_id,played_at').order('played_at', { ascending: false }).limit(100));
+        .select('song_id,played_at,play_count').order('played_at', { ascending: false }));
       recentIds = (data || []).map(r => r.song_id);
+      playCounts = new Map((data || []).map(r => [r.song_id, r.play_count]));
       playedOn = new Map((data || []).map(r => [r.song_id, new Date(r.played_at).toLocaleDateString('en-CA')]));
     }
     render();
@@ -135,7 +153,7 @@
       tab = btn.dataset.tab;
       document.querySelectorAll('#account-tabs button')
         .forEach(b => b.classList.toggle('on', b === btn));
-      tab === 'recent' ? loadRecent() : render();
+      tab === 'recent' || tab === 'top' ? loadRecent() : render();
     });
   });
 

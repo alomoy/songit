@@ -239,6 +239,7 @@ def build_account_html(rows):
   </div>
   <div id="account-tabs" hidden>
     <button type="button" data-tab="recent" class="on">সাম্প্রতিক</button>
+    <button type="button" data-tab="top">বেশি শোনা</button>
     <button type="button" data-tab="favorites">প্রিয় গান</button>
     <button type="button" data-tab="playlists">প্লেলিস্ট</button>
     <button type="button" data-tab="feedback">মতামত</button>
