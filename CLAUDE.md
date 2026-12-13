@@ -93,7 +93,8 @@ only as historical reference.
   `admin.html` (`js/admin.js`) and the public `popular.html`/`recent.html`
   (`js/charts.js`). Permissions are enforced in those functions, not in the browser.
   It also counts plays by signed-out listeners (`anon_plays`, per song and day),
-  which the two charts include.
+  which the two charts include. A trigger on `recent_plays` also keeps
+  `user_daily_plays` (per user, song and day); nothing reads it yet.
 - `js/paging.js`: song lists lay out 50 rows and add more on scroll; a page that
   filters or reorders its list must pass the result to `pageRows()`.
 - `supabase/profiles.sql` (run after those): each user's chosen display name,

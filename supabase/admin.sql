@@ -18,6 +18,32 @@ drop trigger if exists count_play on public.recent_plays;
 create trigger count_play before insert or update on public.recent_plays
   for each row execute function public.count_play();
 
+-- Signed-in plays per user, song and day, for rankings over a period.
+-- recent_plays keeps only each song's last play and all-time count.
+create table if not exists public.user_daily_plays (
+  user_id uuid not null references auth.users on delete cascade,
+  song_id text not null,
+  day date not null,
+  plays integer not null default 1,
+  primary key (user_id, day, song_id)
+);
+-- No grants and no policies: only the trigger below writes to it.
+alter table public.user_daily_plays enable row level security;
+revoke all on public.user_daily_plays from anon, authenticated;
+
+-- "after" runs once per play; a "before" trigger would run twice on an upsert.
+create or replace function public.log_daily_play() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.user_daily_plays as d (user_id, song_id, day)
+  values (new.user_id, new.song_id, (now() at time zone 'Asia/Dhaka')::date)
+  on conflict (user_id, day, song_id) do update set plays = d.plays + 1;
+  return null;
+end $$;
+drop trigger if exists log_daily_play on public.recent_plays;
+create trigger log_daily_play after insert or update on public.recent_plays
+  for each row execute function public.log_daily_play();
+
 -- Plays by listeners who aren't signed in: one row per song and day, with
 -- nothing about who listened. To wipe them: truncate public.anon_plays;
 create table if not exists public.anon_plays (
